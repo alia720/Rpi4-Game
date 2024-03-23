@@ -128,9 +128,7 @@ int main() {
                 drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xF68633, 0); // Red color
                 drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
             }
-        }
-        Wait(100000);
-        
+        }        
     }
     return 0;
 
