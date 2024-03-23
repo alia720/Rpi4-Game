@@ -4,6 +4,7 @@
 #include "startScreen.h"
 #include "startButton.h"
 #include "quitButton.h"
+#include "testStartScreen.h"
 #include "snake.h"
 // #include "snes.h"
 
@@ -172,7 +173,7 @@ int main() {
     init_framebuffer();
 
     // Draw the start screen and the buttons
-    drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
+    drawImage(testStartScreen.pixel_data, testStartScreen.width, testStartScreen.height, 0, 0);
     drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
 
