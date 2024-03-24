@@ -3,7 +3,8 @@
 #include "framebuffer.h"
 #include "startScreen.h"
 #include "snake.h"
-#include "snes.h" // Include the snes.h file
+#include "snes_driver.h"
+#include <stdlib.h>
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -18,81 +19,87 @@ typedef struct {
 } Position;
 
 typedef struct {
-    Position position;
-    Position apple;
+    Position positions[GRID_WIDTH * GRID_HEIGHT];
     int length;
-    Position body[GRID_WIDTH * GRID_HEIGHT];
+    Position apple;
+    Position direction;
 } Snake;
 
-Snake snake;
+void DrawApple(Position apple) {
+    drawRect(apple.x * CELL_SIZE, apple.y * CELL_SIZE, (apple.x + 1) * CELL_SIZE - 1, (apple.y + 1) * CELL_SIZE - 1, APPLE_COLOR, 1);
+}
 
-void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColor) {
-    // Draw vertical lines
-    for (int x = 0; x <= gridWidth; x++) {
-        drawRect(x * cellSize, 0, x * cellSize, gridHeight * cellSize - 1, gridColor, 0);
-    }
-
-    // Draw horizontal lines
-    for (int y = 0; y <= gridHeight; y++) {
-        drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
+void DrawSnake(Snake snake) {
+    for (int i = 0; i < snake.length; i++) {
+        Position pos = snake.positions[i];
+        drawRect(pos.x * CELL_SIZE, pos.y * CELL_SIZE, (pos.x + 1) * CELL_SIZE - 1, (pos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
     }
 }
 
-void* gameLoop(void* arg) {
+void GenerateApple(Snake* snake) {
     while (1) {
-        // Game logic goes here
-        // Move the snake, check for collision with apple or self, etc.
-        // If the snake eats an apple, increase its length and generate a new apple
-        // Use the drawRect function to draw the snake and apple on the grid
-        // You'll need to clear the previous frame before drawing the new one
-
-        // Read button states
-        Read_SNES();
-
-        // Update the snake's direction based on the Joy-pad buttons
-        if (buttons[4] && !previousButton[4]) { // Joy-pad UP
-            // Update snake direction to up
-            snake.position.y--;
-        } else if (buttons[5] && !previousButton[5]) { // Joy-pad DOWN
-            // Update snake direction to down
-            snake.position.y++;
-        } else if (buttons[6] && !previousButton[6]) { // Joy-pad LEFT
-            // Update snake direction to left
-            snake.position.x--;
-        } else if (buttons[7] && !previousButton[7]) { // Joy-pad RIGHT
-            // Update snake direction to right
-            snake.position.x++;
+        int x = rand() % GRID_WIDTH;
+        int y = rand() % GRID_HEIGHT;
+        int occupied = 0;
+        for (int i = 0; i < snake->length; i++) {
+            if (snake->positions[i].x == x && snake->positions[i].y == y) {
+                occupied = 1;
+                break;
+            }
         }
-
-        // Remember to update previousButton array after reading
-        for (int i = 0; i < 16; i++) {
-            previousButton[i] = buttons[i];
+        if (!occupied) {
+            snake->apple.x = x;
+            snake->apple.y = y;
+            break;
         }
     }
-    return NULL;
+}
+
+void MoveSnake(Snake* snake) {
+    for (int i = snake->length - 1; i > 0; i--) {
+        snake->positions[i] = snake->positions[i - 1];
+    }
+    snake->positions[0].x += snake->direction.x;
+    snake->positions[0].y += snake->direction.y;
+}
+
+void ReadController(Snake* snake) {
+    Read_SNES();
+    if (buttons[4]) { // Left
+        snake->direction.x = -1;
+        snake->direction.y = 0;
+    } else if (buttons[5]) { // Right
+        snake->direction.x = 1;
+        snake->direction.y = 0;
+    } else if (buttons[6]) { // Up
+        snake->direction.x = 0;
+        snake->direction.y = -1;
+    } else if (buttons[7]) { // Down
+        snake->direction.x = 0;
+        snake->direction.y = 1;
+    }
 }
 
 int main() {
     init_framebuffer();
-
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
 
-    DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-
-    // Initialize the snake and apple positions
-    snake.position.x = GRID_WIDTH / 2;
-    snake.position.y = GRID_HEIGHT / 2;
-    snake.apple.x = rand() % GRID_WIDTH;
-    snake.apple.y = rand() % GRID_HEIGHT;
+    Snake snake;
     snake.length = 1;
+    snake.positions[0].x = GRID_WIDTH / 2;
+    snake.positions[0].y = GRID_HEIGHT / 2;
+    snake.direction.x = 0;
+    snake.direction.y = 0;
+    GenerateApple(&snake);
 
-    pthread_t gameThread;
-    pthread_create(&gameThread, NULL, gameLoop, NULL);
-
-    // Main thread handles input
     while (1) {
-        // Read input from the SNES controller and update the snake's direction
-        Read_SNES();
+        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+        DrawApple(snake.apple);
+        DrawSnake(snake);
+        ReadController(&snake);
+        MoveSnake(&snake);
+
+        // TODO: Add game logic here (e.g., check for collisions, etc.)
     }
 
     return 0;
