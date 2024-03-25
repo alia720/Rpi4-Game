@@ -15,6 +15,8 @@
 #define JUNGLE_COLOR 0x2E5E33
 #define OCEAN_COLOR 0x174AB0
 #define MOUNTAIN_COLOR 0x808080
+#define WALL_COLOR 0x013220 // Black color for the wall
+
 
 typedef struct {
     int x;
@@ -45,20 +47,6 @@ void* memcpy(void* dest, const void* src, size_t n) {
     }
     return dest;
 }
-
-// void drawImageSection(unsigned char* img, int img_width, int img_height, int x, int y, int width, int height) {
-//     for (int i = 0; i < height; i++) {
-//         for (int j = 0; j < width; j++) {
-//             int img_x = x + j;
-//             int img_y = y + i;
-//             if (img_x >= 0 && img_x < img_width && img_y >= 0 && img_y < img_height) {
-//                 unsigned char pixel = img[img_y * img_width + img_x];
-//                 drawPixel(x + j, y + i, pixel);
-//             }
-//         }
-//     }
-// }
-
 
 // Declare the functions before they are used
 void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColor) {
@@ -102,6 +90,26 @@ void GenerateApple(Snake* snake) {
     }
 }
 
+// Add a new function to draw the wall
+void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColor) {
+    // Draw the top and bottom walls
+    for (int x = 0; x < gridWidth; x++) {
+        drawRect(x * cellSize, 0, (x + 1) * cellSize - 1, cellSize - 1, wallColor, 1); // Top wall
+        drawRect(x * cellSize, (gridHeight - 1) * cellSize, (x + 1) * cellSize - 1, gridHeight * cellSize - 1, wallColor, 1); // Bottom wall
+    }
+
+    // Draw the left and right walls
+    for (int y = 0; y < gridHeight; y++) {
+        drawRect(0, y * cellSize, cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Left wall
+        drawRect((gridWidth - 1) * cellSize, y * cellSize, gridWidth * cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Right wall
+    }
+
+    // Draw some maze-like walls inside the grid
+    // Modify these as per your requirements
+    drawRect(5 * cellSize, 5 * cellSize, 6 * cellSize - 1, 15 * cellSize - 1, wallColor, 1);
+    drawRect(10 * cellSize, 10 * cellSize, 15 * cellSize - 1, 11 * cellSize - 1, wallColor, 1);
+}
+
 void MoveSnake(Snake* snake) {
     Position lastPos = snake->positions[snake->length - 1]; // Save the last position
 
@@ -114,11 +122,16 @@ void MoveSnake(Snake* snake) {
     snake->positions[0].x += snake->direction.x;
     snake->positions[0].y += snake->direction.y;
 
+    // Check for collisions with the wall
+    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1) {
+        printfu("Game over! The snake hit the wall.\n");
+        return; // End the game
+    }
+
     // Redraw the snake's head
     Position headPos = snake->positions[0];
     drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
     DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-
 
     // Clear the snake's tail
     drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
@@ -173,25 +186,13 @@ void ReadController(Snake* snake) {
             previousButton[i] = buttons[i];
         }
     }
-    // if (buttons[4]) { // Left
-    //     snake->direction.x = -1;
-    //     snake->direction.y = 0;
-    // } else if (buttons[5]) { // Right
-    //     snake->direction.x = 1;
-    //     snake->direction.y = 0;
-    // } else if (buttons[6]) { // Up
-    //     snake->direction.x = 0;
-    //     snake->direction.y = -1;
-    // } else if (buttons[7]) { // Down
-    //     snake->direction.x = 0;
-    //     snake->direction.y = 1;
-    // }
-}
+ }
 
 int main() {
     init_framebuffer();
-    drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
     fillScreen(JUNGLE_COLOR);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
+
 
     // Initialize GPIO Pins
     Init_GPIO(SNES_LATCH, 1);
