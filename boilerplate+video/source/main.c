@@ -16,7 +16,12 @@
 #define OCEAN_COLOR 0x174AB0
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
+#define NUM_WALLS 2
 
+Position walls[NUM_WALLS][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}} // Horizontal wall
+};
 
 typedef struct {
     int x;
@@ -58,6 +63,24 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
     for (int y = 0; y <= gridHeight; y++) {
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
+}
+
+// Add a new function to check if a position is inside any of the walls
+int IsInsideWall(Position pos) {
+    for (int i = 0; i < NUM_WALLS; i++) {
+        Position wallStart = walls[i][0];
+        Position wallEnd = walls[i][1];
+        if (wallStart.x == wallEnd.x) { // Vertical wall
+            if (pos.x == wallStart.x && pos.y >= wallStart.y && pos.y <= wallEnd.y) {
+                return 1;
+            }
+        } else { // Horizontal wall
+            if (pos.y == wallStart.y && pos.x >= wallStart.x && pos.x <= wallEnd.x) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 void DrawApple(Position apple) {
@@ -123,7 +146,7 @@ void MoveSnake(Snake* snake) {
     snake->positions[0].y += snake->direction.y;
 
     // Check for collisions with the wall
-    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1) {
+    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         printfu("Game over! The snake hit the wall.\n");
         return; // End the game
     }
