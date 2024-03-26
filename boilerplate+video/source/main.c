@@ -4,12 +4,9 @@
 #include "startScreen.h"
 #include "snake.h"
 #include <stdlib.h>
-#include "snes_driver.h"
 #include "startButton.h"
 #include "quitButton.h"
-#include "snake.h"
 #include "snes_driver.h"
-
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -303,7 +300,7 @@ int main() {
 
     fillScreen(JUNGLE_COLOR);
     DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
-    
+
     Read_SNES();
     for (int i = 0; i < 16; i++)
     {
