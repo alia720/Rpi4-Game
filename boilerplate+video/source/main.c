@@ -7,6 +7,8 @@
 #include "startButton.h"
 #include "quitButton.h"
 #include "snes_driver.h"
+#include "easyButton.h"
+#include "hardButton.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -251,19 +253,19 @@ int main() {
                 // Handle the button press
                 switch(i)
                 {
-                    case(7):
+                    case(0):
                         if (buttons[i]) {
                             selectedButton = 1;
                             printfu("Choose quit\n");
                         }
                         break;
-                    case(6):
+                    case(1):
                         if (buttons[i]) {
                             selectedButton = 0;
                             printfu("Choose start\n");
                         }
                         break;
-                    case(8):
+                    case(2):
                         if (buttons[i]) {
                             if (selectedButton == 0)
                             {
@@ -318,7 +320,6 @@ int main() {
 
     while (1) {
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-        // DrawApple(snake.apple);
         DrawSnake(snake);
         ReadController(&snake);
         MoveSnake(&snake);
