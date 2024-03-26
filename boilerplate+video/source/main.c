@@ -20,15 +20,15 @@
 #define WALL_COLOR 0x013220 // Black color for the wall
 #define NUM_WALLS 2
 
-Position walls[NUM_WALLS][2] = {
-    {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}} // Horizontal wall
-};
-
 typedef struct {
     int x;
     int y;
 } Position;
+
+Position walls[NUM_WALLS][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}} // Horizontal wall
+};
 
 typedef struct {
     Position positions[GRID_WIDTH * GRID_HEIGHT];
@@ -152,7 +152,8 @@ void MoveSnake(Snake* snake) {
     // Check for collisions with the wall
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         printfu("Game over! The snake hit the wall.\n");
-        return; // End the game
+        fillScreen(00000);
+        return 0; // End the game
     }
 
     // Redraw the snake's head
