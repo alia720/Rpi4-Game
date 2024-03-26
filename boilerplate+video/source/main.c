@@ -153,17 +153,17 @@ void MoveSnake(Snake* snake) {
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         printfu("Game over! The snake hit the wall.\n");
         fillScreen(00000);
-        return 0; // End the game
+        while(1) {} // Enter an infinite loop
+    } else {
+        // Redraw the snake's head
+        Position headPos = snake->positions[0];
+        drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+        // Clear the snake's tail
+        drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
     }
-
-    // Redraw the snake's head
-    Position headPos = snake->positions[0];
-    drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
-    DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-
-    // Clear the snake's tail
-    drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
-    DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
 }
 
 
