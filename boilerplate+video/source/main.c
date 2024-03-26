@@ -270,8 +270,7 @@ int main() {
                             if (selectedButton == 0)
                             {
                                 printfu("Game is starting!\n");
-                                drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 100, 600);
-                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 668, 600);
+                                goto START_GAME;
                             }
                             else
                             {
@@ -279,16 +278,6 @@ int main() {
                                 printfu("Game is ending!\n");
                                 return 0;
                             }
-                        }
-                        break;
-                    case(3):
-                        if (buttons[i]) {
-                            if (selectedButton == 0)
-                            {
-                                printfu("Easy mode selected!\n");
-                                goto START_GAME;
-                            }
-                            // TODO: Add code to handle the selection of hard difficulty
                         }
                 }
 
