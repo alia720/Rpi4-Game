@@ -217,50 +217,31 @@ void MoveSnake(Snake* snake) {
 void ReadController(Snake* snake) {
     Read_SNES();
 
-    for (int i = 0; i < 16; i++)
-    {
-        if(buttons[i] != previousButton[i])
-        {
-            switch(i)
-            {
-                case(4):
-                    if (buttons[i])
-                    {
-                        snake->direction.x = 0;
-                        snake->direction.y = -1;
-                        printfu("Up is being pressed!\n");
-                    }
+    // Check each button
+    for (int i = 4; i <= 7; i++) { // Only consider arrow buttons (up, down, left, right)
+        if (buttons[i]) {
+            switch (i) {
+                case 4: // Up button
+                    snake->direction.x = 0;
+                    snake->direction.y = -1;
                     break;
-                case(5):
-                    if (buttons[i])
-                    {
-                        snake->direction.x = 0;
-                        snake->direction.y = 1;
-                        printfu("Down is being pressed!\n");
-                    }
+                case 5: // Down button
+                    snake->direction.x = 0;
+                    snake->direction.y = 1;
                     break;
-                case(6):
-                    if (buttons[i])
-                    {
-                        snake->direction.x = -1;
-                        snake->direction.y = 0;
-                        printfu("Left is being pressed!\n");
-                    }
+                case 6: // Left button
+                    snake->direction.x = -1;
+                    snake->direction.y = 0;
                     break;
-                case(7):
-                    if (buttons[i])
-                    {
-                        snake->direction.x = 1;
-                        snake->direction.y = 0;
-                        printfu("Right is being pressed!\n");                        
-                    }
+                case 7: // Right button
+                    snake->direction.x = 1;
+                    snake->direction.y = 0;
                     break;
             }
-            // Update the previous button state
-            previousButton[i] = buttons[i];
         }
     }
- }
+}
+
 
 int main() {
     init_framebuffer();
