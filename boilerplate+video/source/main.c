@@ -87,11 +87,19 @@ void UpdateBoxes() {
 // Function to draw boxes
 void DrawBoxes() {
     for (int i = 0; i < NUM_BOXES; i++) {
+        // Clear the previous position of the box
+        Position lastPos = boxes[i].position;
+        drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
+                 (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
+                 JUNGLE_COLOR, 1);
+
+        // Draw the box at its new position
         drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
                  (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
                  APPLE_COLOR, 1);
     }
 }
+
 
 // Function to check collision between snake and boxes
 int CheckBoxCollision(Snake snake) {
