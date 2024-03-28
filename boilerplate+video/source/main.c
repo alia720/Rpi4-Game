@@ -82,11 +82,20 @@ void UpdateBoxes() {
         boxes[i].position.y += boxes[i].direction.y;
 
         // Check if the new position is outside the grid boundaries
-        if (boxes[i].position.x < 0 || boxes[i].position.x >= GRID_WIDTH ||
-            boxes[i].position.y < 0 || boxes[i].position.y >= GRID_HEIGHT) {
+        if (boxes[i].position.x < 0 || boxes[i].position.x >= GRID_WIDTH - 1 ||
+            boxes[i].position.y < 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
             // Reverse the box's direction
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
+
+            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
+        }
+
+        if (IsInsideWall(boxes[i].position)) {
+            boxes[i].direction.x *= -1;
+            boxes[i].direction.y *= -1;
+
+            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
         }
 
         // Draw the box at its new position
