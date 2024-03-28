@@ -216,39 +216,48 @@ void MoveSnake(Snake* snake) {
 
 void ReadController(Snake* snake) {
     Read_SNES();
+    int buttonPressed = 0;
 
-    // Store the previous direction
-    Position prevDirection = snake->direction;
-
-    for (int i = 0; i < 16; i++) {
-        if (buttons[i] != previousButton[i]) {
-            switch (i) {
-                case 4:
-                    if (buttons[i]) {
+    for (int i = 0; i < 16; i++)
+    {
+        if(buttons[i] != previousButton[i])
+        {
+            switch(i)
+            {
+                case(4):
+                    if (buttons[i])
+                    {
                         snake->direction.x = 0;
                         snake->direction.y = -1;
                         printfu("Up is being pressed!\n");
+                        buttonPressed = 1;
                     }
                     break;
-                case 5:
-                    if (buttons[i]) {
+                case(5):
+                    if (buttons[i])
+                    {
                         snake->direction.x = 0;
                         snake->direction.y = 1;
                         printfu("Down is being pressed!\n");
+                        buttonPressed = 1;
                     }
                     break;
-                case 6:
-                    if (buttons[i]) {
+                case(6):
+                    if (buttons[i])
+                    {
                         snake->direction.x = -1;
                         snake->direction.y = 0;
                         printfu("Left is being pressed!\n");
+                        buttonPressed = 1;
                     }
                     break;
-                case 7:
-                    if (buttons[i]) {
+                case(7):
+                    if (buttons[i])
+                    {
                         snake->direction.x = 1;
                         snake->direction.y = 0;
-                        printfu("Right is being pressed!\n");
+                        printfu("Right is being pressed!\n");                        
+                        buttonPressed = 1;
                     }
                     break;
             }
@@ -257,11 +266,13 @@ void ReadController(Snake* snake) {
         }
     }
 
-    // If no button is pressed, revert to the previous direction
-    if (!buttons[4] && !buttons[5] && !buttons[6] && !buttons[7]) {
-        snake->direction = prevDirection;
+    // If no button is pressed, stop the snake
+    if (!buttonPressed) {
+        snake->direction.x = 0;
+        snake->direction.y = 0;
     }
 }
+
 
 
 int main() {
