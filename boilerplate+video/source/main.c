@@ -88,12 +88,20 @@ void UpdateBoxes() {
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
 
+            // Update the box's position
+            boxes[i].position.x += boxes[i].direction.x;
+            boxes[i].position.y += boxes[i].direction.y;
+
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
         }
 
         if (IsInsideWall(boxes[i].position)) {
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
+
+            // Update the box's position
+            boxes[i].position.x += boxes[i].direction.x;
+            boxes[i].position.y += boxes[i].direction.y;
 
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
         }
