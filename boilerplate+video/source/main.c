@@ -21,6 +21,9 @@
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
 #define NUM_WALLS 2
+#define EXIT_CELL_X (GRID_WIDTH - 1)
+#define EXIT_CELL_Y 0
+int roomStatus = 0;
 
 typedef struct {
     int x;
@@ -259,6 +262,10 @@ void MoveSnake(Snake* snake) {
             snake->positions[0].y = GRID_HEIGHT / 2;
             snake->length = 1;  // Reset the snake's length
         }
+    } else if (snake->positions[0].x == EXIT_CELL_X && snake->positions[0].y == EXIT_CELL_Y) {
+        // Snake collided with the exit cell
+        fillScreen(00000);
+        roomStatus = 2;
     } else {
         // Redraw the snake's head
         Position headPos = snake->positions[0];
@@ -353,7 +360,7 @@ int main() {
         previousButton[i] = buttons[i];
     }
 
-    int gameStarted = 0; // Add a new variable to track if the game has started
+    int gameStarted = 0;
 
     while(1)
     {
@@ -538,6 +545,11 @@ int main() {
         ReadController(&snake);
         MoveSnake(&snake);
 
+        if (roomStatus == 2){
+            fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
+            //goto DESERT_MAP;
+        }
+
         // Update box positions
         UpdateBoxes();
 
@@ -552,5 +564,9 @@ int main() {
         // DrawBoxes();
             // TODO: Add game logic here (e.g., check for collisions, etc.)
         }
+
+
+        DESERT_MAP:
+
     return 0;
 }
