@@ -39,6 +39,15 @@ typedef struct {
     Position direction;
 } Snake;
 
+// Define structure for moving box
+typedef struct {
+    Position position;
+    Position direction;
+} Box;
+
+#define NUM_BOXES 3
+Box boxes[NUM_BOXES]; // Define array of moving boxes
+
 unsigned char* background_image = startScreen.pixel_data;
 
 unsigned int seed = 12345; // Choose a seed value
@@ -57,6 +66,41 @@ void* memcpy(void* dest, const void* src, size_t n) {
         *d++ = *s++;
     }
     return dest;
+}
+
+// Function to update box positions
+void UpdateBoxes() {
+    for (int i = 0; i < NUM_BOXES; i++) {
+        boxes[i].position.x += boxes[i].direction.x;
+        boxes[i].position.y += boxes[i].direction.y;
+
+        // If the box reaches the edge of the grid, change its direction
+        if (boxes[i].position.x <= 0 || boxes[i].position.x >= GRID_WIDTH - 1) {
+            boxes[i].direction.x *= -1;
+        }
+        if (boxes[i].position.y <= 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
+            boxes[i].direction.y *= -1;
+        }
+    }
+}
+
+// Function to draw boxes
+void DrawBoxes() {
+    for (int i = 0; i < NUM_BOXES; i++) {
+        drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
+                 (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
+                 APPLE_COLOR, 1);
+    }
+}
+
+// Function to check collision between snake and boxes
+int CheckBoxCollision(Snake snake) {
+    for (int i = 0; i < NUM_BOXES; i++) {
+        if (snake.positions[0].x == boxes[i].position.x && snake.positions[0].y == boxes[i].position.y) {
+            return 1; // Collision detected
+        }
+    }
+    return 0; // No collision
 }
 
 // Declare the functions before they are used
@@ -388,7 +432,19 @@ int main() {
         ReadController(&snake);
         MoveSnake(&snake);
 
-        // TODO: Add game logic here (e.g., check for collisions, etc.)
-    }
+        // Update box positions
+        UpdateBoxes();
+
+        // Check collision with boxes
+        if (CheckBoxCollision(snake)) {
+            printfu("Game over! The snake hit a box.\n");
+            fillScreen(00000);
+            return 0;
+        }
+
+        // Draw boxes
+        DrawBoxes();
+            // TODO: Add game logic here (e.g., check for collisions, etc.)
+        }
     return 0;
 }
