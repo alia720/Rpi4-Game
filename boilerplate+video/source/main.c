@@ -71,6 +71,13 @@ void* memcpy(void* dest, const void* src, size_t n) {
 // Function to update box positions
 void UpdateBoxes() {
     for (int i = 0; i < NUM_BOXES; i++) {
+        // Clear the previous position of the box
+        Position lastPos = boxes[i].position;
+        drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
+                 (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
+                 JUNGLE_COLOR, 1);
+
+        // Update the box's position
         boxes[i].position.x += boxes[i].direction.x;
         boxes[i].position.y += boxes[i].direction.y;
 
@@ -81,8 +88,14 @@ void UpdateBoxes() {
         if (boxes[i].position.y <= 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
             boxes[i].direction.y *= -1;
         }
+
+        // Draw the box at its new position
+        drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
+                 (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
+                 APPLE_COLOR, 1);
     }
 }
+
 
 // Function to draw boxes
 void DrawBoxes() {
