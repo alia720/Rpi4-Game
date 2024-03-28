@@ -335,8 +335,16 @@ int main() {
         // Update the screen based on the selected button
         if(gameStarted == 0) // If the game has not started, draw the start and quit buttons
         {
-            drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
-            drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
+            if(selectedButton == 0)
+            {
+                drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xFF0000, 0); // Red color
+                drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+            }
+            else
+            {
+                drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xF68633, 0); // Red color
+                drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+            }
         }
         else // If the game has started, draw the easy and hard buttons
         {
