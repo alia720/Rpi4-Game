@@ -218,8 +218,8 @@ void ReadController(Snake* snake) {
     Read_SNES();
 
     // Check each button
-    for (int i = 4; i <= 7; i++) { // Only consider arrow buttons (up, down, left, right)
-        if (buttons[i]) {
+    for (int i = 0; i < 16; i++) { // Only consider arrow buttons (up, down, left, right)
+        if (buttons[i] != previousButton[i]) {
             switch (i) {
                 case 4: // Up button
                     snake->direction.x = 0;
@@ -238,6 +238,8 @@ void ReadController(Snake* snake) {
                     snake->direction.y = 0;
                     break;
             }
+            // Update the previous button state
+            previousButton[i] = buttons[i];
         }
     }
 }
