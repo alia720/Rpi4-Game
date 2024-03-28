@@ -84,9 +84,11 @@ void UpdateBoxes() {
         // If the box reaches the edge of the grid, change its direction
         if (boxes[i].position.x <= 0 || boxes[i].position.x >= GRID_WIDTH - 1) {
             boxes[i].direction.x *= -1;
+            DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR); // Redraw the walls
         }
         if (boxes[i].position.y <= 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
             boxes[i].direction.y *= -1;
+            DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR); // Redraw the walls
         }
 
         // Draw the box at its new position
@@ -95,6 +97,7 @@ void UpdateBoxes() {
                  APPLE_COLOR, 1);
     }
 }
+
 
 
 // Function to draw boxes
