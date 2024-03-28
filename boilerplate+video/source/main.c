@@ -267,10 +267,8 @@ int main() {
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
-    // fillScreen(0xFFFFFF);
     drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
-
 
     // Initialize GPIO Pins
     Init_GPIO(SNES_LATCH, 1);
@@ -282,6 +280,8 @@ int main() {
     {
         previousButton[i] = buttons[i];
     }
+
+    int gameStarted = 0; // Add a new variable to track if the game has started
 
     while(1)
     {
@@ -314,9 +314,9 @@ int main() {
                             if (selectedButton == 0)
                             {
                                 printfu("Game is starting!\n");
+                                gameStarted = 1; // Set gameStarted to 1 when the start button is pressed
                                 drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 100, 600);
                                 drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 668, 600);
-                                goto DIFFICULTY_SELECTION;
                             }
                             else
                             {
@@ -333,76 +333,86 @@ int main() {
         }
 
         // Update the screen based on the selected button
-        if(selectedButton == 0)
+        if(gameStarted == 0) // If the game has not started, draw the start and quit buttons
         {
-            drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xFF0000, 0); // Red color
-            drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+            drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
+            drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
         }
-        else
+        else // If the game has started, draw the easy and hard buttons
         {
-            drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xF68633, 0); // Red color
-            drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
-        }
-    }
-
-    DIFFICULTY_SELECTION:
-    while(1)
-    {
-        // Read the current button states
-        Read_SNES();
-
-        // Check each button
-        for (int i = 0; i < 16; i++)
-        {
-            // If the button state has changed since the last frame
-            if (buttons[i] != previousButton[i])
+            if(selectedButton == 0)
             {
-                // Handle the button press
-                switch(i)
-                {
-                    case(7):
-                        if (buttons[i]) {
-                            selectedButton = 1;
-                            printfu("Choose hard\n");
-                        }
-                        break;
-                    case(6):
-                        if (buttons[i]) {
-                            selectedButton = 0;
-                            printfu("Choose easy\n");
-                        }
-                        break;
-                    case(8):
-                        if (buttons[i]) {
-                            if (selectedButton == 0)
-                            {
-                                printfu("Easy game is starting!\n");
-                                goto START_GAME;
-                            }
-                            else
-                            {
-                                fillScreen(00000);
-                                printfu("Game is ending!\n");
-                                return 0;
-                            }
-                        }
-                }
-
-                // Update the previous button state
-                previousButton[i] = buttons[i];
+                drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xFF0000, 0); // Red color
+                drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
+            }
+            else
+            {
+                drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xF68633, 0); // Red color
+                drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
             }
         }
 
-        // Update the screen based on the selected button
-        if(selectedButton == 0)
+        if(gameStarted == 1) // If the game has started, wait for the user to select a difficulty
         {
-            drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xFF0000, 0); // Red color
-            drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
-        }
-        else
-        {
-            drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xF68633, 0); // Red color
-            drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
+            while(1)
+            {
+                // Read the current button states
+                Read_SNES();
+
+                // Check each button
+                for (int i = 0; i < 16; i++)
+                {
+                    // If the button state has changed since the last frame
+                    if (buttons[i] != previousButton[i])
+                    {
+                        // Handle the button press
+                        switch(i)
+                        {
+                            case(7):
+                                if (buttons[i]) {
+                                    selectedButton = 1;
+                                    printfu("Choose hard\n");
+                                }
+                                break;
+                            case(6):
+                                if (buttons[i]) {
+                                    selectedButton = 0;
+                                    printfu("Choose easy\n");
+                                }
+                                break;
+                            case(8):
+                                if (buttons[i]) {
+                                    if (selectedButton == 0)
+                                    {
+                                        printfu("Easy game is starting!\n");
+                                        goto START_GAME;
+                                    }
+                                    else
+                                    {
+                                        printfu("Hard game is starting!\n");
+                                        // Add your code here to start the game in hard mode
+                                        goto START_GAME;
+                                    }
+                                }
+                        }
+
+                        // Update the previous button state
+                        previousButton[i] = buttons[i];
+                    }
+                }
+
+                // Update the screen based on the selected button
+                if(selectedButton == 0)
+                {
+                    drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xFF0000, 0); // Red color
+                    drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
+                }
+                else
+                {
+                    drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xF68633, 0); // Red color
+                    drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
+                }
+            }
         }
     }
 
