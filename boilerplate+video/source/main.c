@@ -81,14 +81,11 @@ void UpdateBoxes() {
         boxes[i].position.x += boxes[i].direction.x;
         boxes[i].position.y += boxes[i].direction.y;
 
-        // If the box reaches the edge of the grid, change its direction
-        if (boxes[i].position.x <= 0 || boxes[i].position.x >= GRID_WIDTH - 1) {
+        // Check if the new position is inside a wall
+        if (IsInsideWall(boxes[i].position)) {
+            // Reverse the box's direction
             boxes[i].direction.x *= -1;
-            DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR); // Redraw the walls
-        }
-        if (boxes[i].position.y <= 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
             boxes[i].direction.y *= -1;
-            DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR); // Redraw the walls
         }
 
         // Draw the box at its new position
@@ -514,7 +511,7 @@ int main() {
         }
 
         // Draw boxes
-        DrawBoxes();
+        // DrawBoxes();
             // TODO: Add game logic here (e.g., check for collisions, etc.)
         }
     return 0;
