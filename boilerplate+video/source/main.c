@@ -217,32 +217,40 @@ void MoveSnake(Snake* snake) {
 void ReadController(Snake* snake) {
     Read_SNES();
 
-    // Check each button
-    for (int i = 0; i < 16; i++) { // Only consider arrow buttons (up, down, left, right)
-        if (buttons[i] != previousButton[i]) {
+    // Initialize direction to the current snake direction
+    int newDirectionX = snake->direction.x;
+    int newDirectionY = snake->direction.y;
+
+    for (int i = 0; i < 16; i++) {
+        if (buttons[i]) {
             switch (i) {
-                case 4: // Up button
-                    snake->direction.x = 0;
-                    snake->direction.y = -1;
+                case 4:
+                    newDirectionX = 0;
+                    newDirectionY = -1;
                     break;
-                case 5: // Down button
-                    snake->direction.x = 0;
-                    snake->direction.y = 1;
+                case 5:
+                    newDirectionX = 0;
+                    newDirectionY = 1;
                     break;
-                case 6: // Left button
-                    snake->direction.x = -1;
-                    snake->direction.y = 0;
+                case 6:
+                    newDirectionX = -1;
+                    newDirectionY = 0;
                     break;
-                case 7: // Right button
-                    snake->direction.x = 1;
-                    snake->direction.y = 0;
+                case 7:
+                    newDirectionX = 1;
+                    newDirectionY = 0;
                     break;
             }
-            // Update the previous button state
-            previousButton[i] = buttons[i];
         }
     }
+
+    // Update the snake's direction only if a button is pressed
+    if (newDirectionX != 0 || newDirectionY != 0) {
+        snake->direction.x = newDirectionX;
+        snake->direction.y = newDirectionY;
+    }
 }
+
 
 
 int main() {
