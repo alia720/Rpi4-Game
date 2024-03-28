@@ -37,6 +37,7 @@ typedef struct {
     int length;
     Position apple;
     Position direction;
+    int hearts;
 } Snake;
 
 // Define structure for moving box
@@ -132,10 +133,21 @@ void DrawBoxes() {
 }
 
 
-// Function to check collision between snake and boxes
-int CheckBoxCollision(Snake snake) {
+int CheckBoxCollision(Snake* snake) {
     for (int i = 0; i < NUM_BOXES; i++) {
-        if (snake.positions[0].x == boxes[i].position.x && snake.positions[0].y == boxes[i].position.y) {
+        if (snake->positions[0].x == boxes[i].position.x && snake->positions[0].y == boxes[i].position.y) {
+            snake->hearts--;  // Decrement the number of hearts
+            if (snake->hearts == 0) {
+                printfu("Game over! You're out of hearts.\n");
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            } else {
+                printfu("You lost a heart.");
+                // Reset the snake's position to the middle of the grid
+                snake->positions[0].x = GRID_WIDTH / 2;
+                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->length = 1;  // Reset the snake's length
+            }
             return 1; // Collision detected
         }
     }
@@ -217,7 +229,6 @@ void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColo
     }
 
     // Draw some maze-like walls inside the grid
-    // Modify these as per your requirements
     drawRect(5 * cellSize, 5 * cellSize, 6 * cellSize - 1, 15 * cellSize - 1, wallColor, 1);
     drawRect(10 * cellSize, 10 * cellSize, 15 * cellSize - 1, 11 * cellSize - 1, wallColor, 1);
 }
@@ -234,11 +245,20 @@ void MoveSnake(Snake* snake) {
     snake->positions[0].x += snake->direction.x;
     snake->positions[0].y += snake->direction.y;
 
-    // Check for collisions with the wall
+    // Check for collisions with the wall or going out of bounds
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
-        printfu("Game over! The snake hit the wall.\n");
-        fillScreen(00000);
-        while(1) {} // Enter an infinite loop
+        snake->hearts--;  // Decrement the number of hearts
+        if (snake->hearts == 0) {
+            printfu("Game over! You're out of hearts.\n");
+            fillScreen(00000);
+            while (1) {} // Enter an infinite loop
+        } else {
+            printfu("You lost a heart.");
+            // Reset the snake's position to the middle of the grid
+            snake->positions[0].x = GRID_WIDTH / 2;
+            snake->positions[0].y = GRID_HEIGHT / 2;
+            snake->length = 1;  // Reset the snake's length
+        }
     } else {
         // Redraw the snake's head
         Position headPos = snake->positions[0];
@@ -445,13 +465,12 @@ int main() {
                                     if (selectedButton == 0)
                                     {
                                         printfu("Easy game is starting!\n");
-                                        goto START_GAME;
+                                        goto JUNGLE_MAP;
                                     }
                                     else
                                     {
                                         printfu("Hard game is starting!\n");
-                                        // Add your code here to start the game in hard mode
-                                        goto START_GAME;
+                                        goto JUNGLE_MAP;
                                     }
                                 }
                         }
@@ -476,7 +495,7 @@ int main() {
         }
     }
 
-    START_GAME:
+    JUNGLE_MAP:
 
     fillScreen(JUNGLE_COLOR);
     DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
@@ -493,22 +512,23 @@ int main() {
     snake.positions[0].y = GRID_HEIGHT / 2;
     snake.direction.x = 0;
     snake.direction.y = 0;
+    snake.hearts = 3;
     //GenerateApple(&snake);
 
     // Initialize starting positions and directions for each box
-    boxes[0].position.x = 5;  // Example starting position for box 0
+    boxes[0].position.x = 5;
     boxes[0].position.y = 5;
-    boxes[0].direction.x = 1; // Example initial movement direction for box 0
+    boxes[0].direction.x = 1;
     boxes[0].direction.y = 1;
 
-    boxes[1].position.x = 15;  // Example starting position for box 1
+    boxes[1].position.x = 15;
     boxes[1].position.y = 10;
-    boxes[1].direction.x = -1; // Example initial movement direction for box 1
+    boxes[1].direction.x = -1;
     boxes[1].direction.y = 0;
 
-    boxes[2].position.x = 25;  // Example starting position for box 2
+    boxes[2].position.x = 25;
     boxes[2].position.y = 15;
-    boxes[2].direction.x = 0; // Example initial movement direction for box 2
+    boxes[2].direction.x = 0;
     boxes[2].direction.y = -1;
 
     while (1) {
@@ -522,7 +542,7 @@ int main() {
         UpdateBoxes();
 
         // Check collision with boxes
-        if (CheckBoxCollision(snake)) {
+        if (CheckBoxCollision(&snake)) {
             printfu("Game over! The snake hit a box.\n");
             fillScreen(00000);
             return 0;
