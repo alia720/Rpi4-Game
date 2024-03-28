@@ -423,7 +423,23 @@ int main() {
     snake.positions[0].y = GRID_HEIGHT / 2;
     snake.direction.x = 0;
     snake.direction.y = 0;
-    GenerateApple(&snake);
+    //GenerateApple(&snake);
+
+    // Initialize starting positions and directions for each box
+    boxes[0].position.x = 5;  // Example starting position for box 0
+    boxes[0].position.y = 5;
+    boxes[0].direction.x = 1; // Example initial movement direction for box 0
+    boxes[0].direction.y = 1;
+
+    boxes[1].position.x = 15;  // Example starting position for box 1
+    boxes[1].position.y = 10;
+    boxes[1].direction.x = -1; // Example initial movement direction for box 1
+    boxes[1].direction.y = 0;
+
+    boxes[2].position.x = 25;  // Example starting position for box 2
+    boxes[2].position.y = 15;
+    boxes[2].direction.x = 0; // Example initial movement direction for box 2
+    boxes[2].direction.y = -1;
 
     while (1) {
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
