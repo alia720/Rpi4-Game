@@ -16,13 +16,15 @@
 #define GRID_COLOR 0xFFFFFF
 #define APPLE_COLOR 0xFFFF0000
 #define SNAKE_COLOR 0xFF00FF00
-#define JUNGLE_COLOR 0x2E5E33
+// #define JUNGLE_COLOR 0x2E5E33
 #define OCEAN_COLOR 0x174AB0
 #define MOUNTAIN_COLOR 0x808080
 // #define WALL_COLOR 0x013220 // Black color for the wall
 // #define MOUNTAIN_WALL_COLOR 0x4E4C4D
 
 unsigned int wallColor = 0x013220;
+
+unsigned int mapColor = 0x2E5E33;
 
 #define NUM_WALLS 2
 #define EXIT_CELL_X 30
@@ -83,7 +85,7 @@ void UpdateBoxes() {
         Position lastPos = boxes[i].position;
         drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
                  (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
-                 JUNGLE_COLOR, 1);
+                 mapColor, 1);
 
         // Update the box's position
         boxes[i].position.x += boxes[i].direction.x;
@@ -130,7 +132,7 @@ void DrawBoxes() {
         Position lastPos = boxes[i].position;
         drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
                  (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
-                 JUNGLE_COLOR, 1);
+                 mapColor, 1);
 
         // Draw the box at its new position
         drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
@@ -162,7 +164,7 @@ int CheckBoxCollision(Snake* snake) {
 
                 // Clear the snake's tail
                 Position lastPos = snake->positions[snake->length - 1];
-                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             }
             return 1; // Collision detected
@@ -282,7 +284,7 @@ void MoveSnake(Snake* snake) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
 
             // Clear the snake's tail
-            drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+            drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
         }
     } else if (snake->positions[0].x == EXIT_CELL_X && snake->positions[0].y == EXIT_CELL_Y) {
@@ -296,7 +298,7 @@ void MoveSnake(Snake* snake) {
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
 
         // Clear the snake's tail
-        drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+        drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
     }
 }
@@ -527,7 +529,7 @@ int main() {
 
     JUNGLE_MAP:
 
-    fillScreen(JUNGLE_COLOR);
+    fillScreen(mapColor);
     DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
     Read_SNES();
@@ -593,6 +595,7 @@ int main() {
 
     roomStatus = 0;
 
+    mapColor = 0x808080;
     wallColor = 0x4E4C4D;
 
     fillScreen(MOUNTAIN_COLOR);
