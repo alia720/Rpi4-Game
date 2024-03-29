@@ -19,8 +19,10 @@
 #define JUNGLE_COLOR 0x2E5E33
 #define OCEAN_COLOR 0x174AB0
 #define MOUNTAIN_COLOR 0x808080
-#define WALL_COLOR 0x013220 // Black color for the wall
-#define MOUNTAIN_WALL_COLOR 0x4E4C4D
+// #define WALL_COLOR 0x013220 // Black color for the wall
+// #define MOUNTAIN_WALL_COLOR 0x4E4C4D
+
+unsigned int wallColor = 0x013220;
 
 #define NUM_WALLS 2
 #define EXIT_CELL_X 30
@@ -98,7 +100,7 @@ void UpdateBoxes() {
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
-            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
+            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
         if (IsInsideWall(boxes[i].position)) {
@@ -109,7 +111,7 @@ void UpdateBoxes() {
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
-            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, WALL_COLOR, 1);
+            drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
         // Draw the box at its new position
@@ -526,7 +528,7 @@ int main() {
     JUNGLE_MAP:
 
     fillScreen(JUNGLE_COLOR);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
@@ -591,10 +593,10 @@ int main() {
 
     roomStatus = 0;
 
-    
+    wallColor = 0x4E4C4D;
 
     fillScreen(MOUNTAIN_COLOR);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
