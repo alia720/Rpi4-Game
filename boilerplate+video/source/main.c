@@ -150,6 +150,16 @@ int CheckBoxCollision(Snake* snake) {
                 snake->positions[0].x = GRID_WIDTH / 2;
                 snake->positions[0].y = GRID_HEIGHT / 2;
                 snake->length = 1;  // Reset the snake's length
+
+                // Redraw the snake's head
+                Position headPos = snake->positions[0];
+                drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+                // Clear the snake's tail
+                Position lastPos = snake->positions[1]; // Adjust the last position accordingly
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             }
             return 1; // Collision detected
         }
@@ -563,11 +573,7 @@ int main() {
         UpdateBoxes();
 
         // Check collision with boxes
-        if (CheckBoxCollision(&snake)) {
-            printfu("Game over! The snake hit a box.\n");
-            fillScreen(00000);
-            return 0;
-        }
+        CheckBoxCollision(&snake);
 
         // Draw boxes
         // DrawBoxes();
