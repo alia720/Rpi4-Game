@@ -21,8 +21,8 @@
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
 #define NUM_WALLS 2
-#define EXIT_CELL_X (GRID_WIDTH - 2)
-#define EXIT_CELL_Y 1
+#define EXIT_CELL_X 30
+#define EXIT_CELL_Y 22
 int roomStatus = 0;
 
 typedef struct {
