@@ -21,8 +21,8 @@
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
 #define NUM_WALLS 2
-#define EXIT_CELL_X 30
-#define EXIT_CELL_Y 22
+#define EXIT_CELL_X (GRID_WIDTH - 2)
+#define EXIT_CELL_Y 1
 int roomStatus = 0;
 
 typedef struct {
@@ -284,7 +284,7 @@ void MoveSnake(Snake* snake) {
     } else if (snake->positions[0].x == EXIT_CELL_X && snake->positions[0].y == EXIT_CELL_Y) {
         // Snake collided with the exit cell
         fillScreen(00000);
-        roomStatus = 1;
+        roomStatus = 2;
     } else {
         // Redraw the snake's head
         Position headPos = snake->positions[0];
@@ -557,24 +557,6 @@ int main() {
     boxes[2].direction.x = 0;
     boxes[2].direction.y = -1;
 
-    MOUNTAIN_MAP:
-
-    roomStatus = 0;
-
-    fillScreen(MOUNTAIN_COLOR);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
-
-    Read_SNES();
-    for (int i = 0; i < 16; i++)
-    {
-        previousButton[i] = buttons[i];
-    }
-
-    snake.positions[0].x = GRID_WIDTH / 2;
-    snake.positions[0].y = GRID_HEIGHT / 2;
-    snake.direction.x = 0;
-    snake.direction.y = 0;
-
     while (1) {
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
         // DrawApple(snake.apple);
@@ -582,9 +564,9 @@ int main() {
         ReadController(&snake);
         MoveSnake(&snake);
 
-        if (roomStatus == 1){
-            // fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
-            goto MOUNTAIN_MAP;
+        if (roomStatus == 2){
+            fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
+            //goto DESERT_MAP;
         }
 
         // Update box positions
@@ -598,6 +580,8 @@ int main() {
             // TODO: Add game logic here (e.g., check for collisions, etc.)
         }
 
+
+        DESERT_MAP:
 
     return 0;
 }
