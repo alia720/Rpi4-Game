@@ -565,8 +565,8 @@ int main() {
         MoveSnake(&snake);
 
         if (roomStatus == 2){
-            fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
-            //goto DESERT_MAP;
+            // fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
+            goto MOUNTAIN_MAP;
         }
 
         // Update box positions
@@ -581,7 +581,22 @@ int main() {
         }
 
 
-        DESERT_MAP:
+        MOUNTAIN_MAP:
+
+        fillScreen(MOUNTAIN_COLOR);
+        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
+
+        Read_SNES();
+        for (int i = 0; i < 16; i++)
+        {
+            previousButton[i] = buttons[i];
+        }
+
+        snake.length = 1;
+        snake.positions[0].x = GRID_WIDTH / 2;
+        snake.positions[0].y = GRID_HEIGHT / 2;
+        snake.direction.x = 0;
+        snake.direction.y = 0;
 
     return 0;
 }
