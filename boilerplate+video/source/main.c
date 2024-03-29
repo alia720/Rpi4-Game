@@ -261,6 +261,15 @@ void MoveSnake(Snake* snake) {
             snake->positions[0].x = GRID_WIDTH / 2;
             snake->positions[0].y = GRID_HEIGHT / 2;
             snake->length = 1;  // Reset the snake's length
+
+            // Redraw the snake's head
+            Position headPos = snake->positions[0];
+            drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+            // Clear the snake's tail
+            drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
         }
     } else if (snake->positions[0].x == EXIT_CELL_X && snake->positions[0].y == EXIT_CELL_Y) {
         // Snake collided with the exit cell
