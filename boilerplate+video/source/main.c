@@ -21,8 +21,8 @@
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
 #define NUM_WALLS 2
-#define EXIT_CELL_X (GRID_WIDTH - 1)
-#define EXIT_CELL_Y 0
+#define EXIT_CELL_X (GRID_WIDTH - 2)
+#define EXIT_CELL_Y 1
 int roomStatus = 0;
 
 typedef struct {
@@ -157,7 +157,7 @@ int CheckBoxCollision(Snake* snake) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
 
                 // Clear the snake's tail
-                Position lastPos = snake->positions[1]; // Adjust the last position accordingly
+                Position lastPos = snake->positions[snake->length - 1];
                 drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, JUNGLE_COLOR, 1);
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             }
