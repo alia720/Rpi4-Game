@@ -86,8 +86,8 @@ void UpdateBoxes() {
         boxes[i].position.y += boxes[i].direction.y;
 
         // Check if the new position is outside the grid boundaries
-        if (boxes[i].position.x < 0 || boxes[i].position.x >= GRID_WIDTH - 1 ||
-            boxes[i].position.y < 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
+        if (boxes[i].position.x <= 0 || boxes[i].position.x >= GRID_WIDTH - 1 ||
+            boxes[i].position.y <= 0 || boxes[i].position.y >= GRID_HEIGHT - 1) {
             // Reverse the box's direction
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
