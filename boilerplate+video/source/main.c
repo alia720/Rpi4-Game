@@ -20,6 +20,8 @@
 #define OCEAN_COLOR 0x174AB0
 #define MOUNTAIN_COLOR 0x808080
 #define WALL_COLOR 0x013220 // Black color for the wall
+#define MOUNTAIN_WALL_COLOR 0x4E4C4D
+
 #define NUM_WALLS 2
 #define EXIT_CELL_X 30
 #define EXIT_CELL_Y 22
@@ -284,7 +286,7 @@ void MoveSnake(Snake* snake) {
     } else if (snake->positions[0].x == EXIT_CELL_X && snake->positions[0].y == EXIT_CELL_Y) {
         // Snake collided with the exit cell
         fillScreen(00000);
-        roomStatus = 2;
+        roomStatus = 1;
     } else {
         // Redraw the snake's head
         Position headPos = snake->positions[0];
@@ -564,10 +566,73 @@ int main() {
         ReadController(&snake);
         MoveSnake(&snake);
 
-        if (roomStatus == 2){
-            // fillScreen(APPLE_COLOR); // TESTING FOR TRANSITION
+        // Update box positions
+        UpdateBoxes();
+
+        // Check collision with boxes
+        CheckBoxCollision(&snake);
+
+        // Draw boxes
+        // DrawBoxes();
+            // TODO: Add game logic here (e.g., check for collisions, etc.)
+
+        if (roomStatus == 1) {
             goto MOUNTAIN_MAP;
+        }      
+        // else if (roomStatus == 2) {
+        //     goto OCEAN_MAP;
+        // }
+        // else {
+        //     goto DESERT_MAP:
+        // }
         }
+
+    MOUNTAIN_MAP:
+
+    roomStatus = 0;
+
+    
+
+    fillScreen(MOUNTAIN_COLOR);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
+
+    Read_SNES();
+    for (int i = 0; i < 16; i++)
+    {
+        previousButton[i] = buttons[i];
+    }
+
+    // Snake snake;
+    snake.length = 1;
+    snake.positions[0].x = GRID_WIDTH / 2;
+    snake.positions[0].y = GRID_HEIGHT / 2;
+    snake.direction.x = 0;
+    snake.direction.y = 0;
+    snake.hearts = 3;
+    //GenerateApple(&snake);
+
+    // Initialize starting positions and directions for each box
+    boxes[0].position.x = 5;
+    boxes[0].position.y = 5;
+    boxes[0].direction.x = 1;
+    boxes[0].direction.y = 1;
+
+    boxes[1].position.x = 15;
+    boxes[1].position.y = 10;
+    boxes[1].direction.x = -1;
+    boxes[1].direction.y = 0;
+
+    boxes[2].position.x = 25;
+    boxes[2].position.y = 15;
+    boxes[2].direction.x = 0;
+    boxes[2].direction.y = -1;
+
+    while (1) {
+        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+        // DrawApple(snake.apple);
+        DrawSnake(snake);
+        ReadController(&snake);
+        MoveSnake(&snake);
 
         // Update box positions
         UpdateBoxes();
@@ -578,25 +643,17 @@ int main() {
         // Draw boxes
         // DrawBoxes();
             // TODO: Add game logic here (e.g., check for collisions, etc.)
+
+        // if (roomStatus == 1) {
+        //     goto MOUNTAIN_MAP;
+        // }      
+        // else if (roomStatus == 2) {
+        //     goto OCEAN_MAP;
+        // }
+        // else {
+        //     goto DESERT_MAP:
+        // }
         }
-
-
-        MOUNTAIN_MAP:
-
-        fillScreen(MOUNTAIN_COLOR);
-        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, WALL_COLOR);
-
-        Read_SNES();
-        for (int i = 0; i < 16; i++)
-        {
-            previousButton[i] = buttons[i];
-        }
-
-        snake.length = 1;
-        snake.positions[0].x = GRID_WIDTH / 2;
-        snake.positions[0].y = GRID_HEIGHT / 2;
-        snake.direction.x = 0;
-        snake.direction.y = 0;
 
     return 0;
 }
