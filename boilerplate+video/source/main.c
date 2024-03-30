@@ -26,6 +26,33 @@ unsigned int mapColor = 0x2E5E33;
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
 
+#define NUM_WALLS_JUNGLE 2
+Position walls_jungle[NUM_WALLS_JUNGLE][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}} // Horizontal wall
+};
+
+#define NUM_WALLS_MOUNTAIN 3
+Position walls_mountain[NUM_WALLS_MOUNTAIN][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}}, // Horizontal wall
+    {{15, 15}, {20, 15}} // Another horizontal wall
+};
+
+#define NUM_WALLS_OCEAN 2
+Position walls_ocean[NUM_WALLS_OCEAN][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}} // Horizontal wall
+};
+
+#define NUM_WALLS_DESERT 3
+Position walls_desert[NUM_WALLS_DESERT][2] = {
+    {{5, 5}, {5, 14}}, // Vertical wall
+    {{10, 10}, {14, 10}}, // Horizontal wall
+    {{15, 15}, {20, 15}} // Another horizontal wall
+};
+
+
 typedef struct {
     int x;
     int y;
@@ -162,8 +189,8 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
 }
 
 // Add a new function to check if a position is inside any of the walls
-int IsInsideWall(Position pos) {
-    for (int i = 0; i < NUM_WALLS; i++) {
+int IsInsideWall(Position pos, Position walls[][2], int num_walls) {
+    for (int i = 0; i < num_walls; i++) {
         Position wallStart = walls[i][0];
         Position wallEnd = walls[i][1];
         if (wallStart.x == wallEnd.x) { // Vertical wall
@@ -178,6 +205,7 @@ int IsInsideWall(Position pos) {
     }
     return 0;
 }
+
 
 void DrawApple(Position apple) {
     drawRect(apple.x * CELL_SIZE, apple.y * CELL_SIZE, (apple.x + 1) * CELL_SIZE - 1, (apple.y + 1) * CELL_SIZE - 1, APPLE_COLOR, 1);
@@ -241,8 +269,7 @@ void MoveSnake(Snake* snake) {
     snake->positions[0].y += snake->direction.y;
 
     // Check for collisions with the wall or going out of bounds
-    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
-        snake->hearts--;  // Decrement the number of hearts
+    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0], walls, num_walls)) {        snake->hearts--;  // Decrement the number of hearts
         if (snake->hearts == 0) {
             printfu("Game over! You're out of hearts.\n");
             fillScreen(00000);
@@ -544,7 +571,7 @@ int main() {
         // DrawApple(snake.apple);
         DrawSnake(snake);
         ReadController(&snake);
-        MoveSnake(&snake);
+        MoveSnake(&snake, walls_jungle, NUM_WALLS_JUNGLE);
 
         // Update box positions
         UpdateBoxes();
@@ -603,7 +630,7 @@ int main() {
         // DrawApple(snake.apple);
         DrawSnake(snake);
         ReadController(&snake);
-        MoveSnake(&snake);
+        MoveSnake(&snake, walls_mountain, NUM_WALLS_MOUNTAIN);
 
         // Update box positions
         UpdateBoxes();
@@ -663,7 +690,7 @@ int main() {
         // DrawApple(snake.apple);
         DrawSnake(snake);
         ReadController(&snake);
-        MoveSnake(&snake);
+        MoveSnake(&snake, walls_ocean, NUM_WALLS_OCEAN);
 
         // Update box positions
         UpdateBoxes();
@@ -723,7 +750,7 @@ int main() {
         // DrawApple(snake.apple);
         DrawSnake(snake);
         ReadController(&snake);
-        MoveSnake(&snake);
+        MoveSnake(&snake, walls_desert, NUM_WALLS_DESERT);
 
         // Update box positions
         UpdateBoxes();
