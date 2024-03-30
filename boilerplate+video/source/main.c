@@ -34,9 +34,35 @@ typedef struct {
     int y;
 } Position;
 
-Position walls[NUM_WALLS][2] = {
+// Define the wall positions for each map
+Position jungleWalls[JUNGLE_WALLS][2] = {
     {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}} // Horizontal wall
+    {{10, 10}, {14, 10}}, // Horizontal wall
+    {{15, 15}, {15, 20}}, // Vertical wall
+    {{20, 5}, {24, 5}} // Horizontal wall
+};
+
+Position mountainWalls[MOUNTAIN_WALLS][2] = {
+    {{5, 5}, {5, 8}}, // Small vertical wall
+    {{10, 10}, {14, 10}}, // Horizontal wall
+    {{20, 15}, {20, 18}}, // Small vertical wall
+    {{25, 10}, {29, 10}}, // Horizontal wall
+    {{15, 15}, {19, 15}} // Horizontal wall
+};
+
+Position oceanWalls[OCEAN_WALLS][2] = {
+    {{10, 10}, {10, 10}}, // Single cell island
+    {{20, 20}, {20, 20}}, // Single cell island
+    {{25, 5}, {25, 5}} // Single cell island
+};
+
+Position desertWalls[DESERT_WALLS][2] = {
+    {{5, 5}, {5, 5}}, // Single cell oasis
+    {{10, 10}, {14, 10}}, // Horizontal dune
+    {{20, 15}, {20, 15}}, // Single cell oasis
+    {{25, 10}, {29, 10}}, // Horizontal dune
+    {{15, 15}, {15, 15}}, // Single cell oasis
+    {{5, 20}, {9, 20}} // Horizontal dune
 };
 
 typedef struct {
@@ -213,22 +239,12 @@ void GenerateApple(Snake* snake) {
 }
 
 // Add a new function to draw the wall
-void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColor) {
-    // Draw the top and bottom walls
-    for (int x = 0; x < gridWidth; x++) {
-        drawRect(x * cellSize, 0, (x + 1) * cellSize - 1, cellSize - 1, wallColor, 1); // Top wall
-        drawRect(x * cellSize, (gridHeight - 1) * cellSize, (x + 1) * cellSize - 1, gridHeight * cellSize - 1, wallColor, 1); // Bottom wall
+void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColor, Position walls[][2], int numWalls) {
+    for (int i = 0; i < numWalls; i++) {
+        Position start = walls[i][0];
+        Position end = walls[i][1];
+        // Draw the wall from start to end
     }
-
-    // Draw the left and right walls
-    for (int y = 0; y < gridHeight; y++) {
-        drawRect(0, y * cellSize, cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Left wall
-        drawRect((gridWidth - 1) * cellSize, y * cellSize, gridWidth * cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Right wall
-    }
-
-    // Draw some maze-like walls inside the grid
-    drawRect(5 * cellSize, 5 * cellSize, 6 * cellSize - 1, 15 * cellSize - 1, wallColor, 1);
-    drawRect(10 * cellSize, 10 * cellSize, 15 * cellSize - 1, 11 * cellSize - 1, wallColor, 1);
 }
 
 void MoveSnake(Snake* snake) {
@@ -509,7 +525,7 @@ int main() {
     JUNGLE_MAP:
 
     fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor, jungleWalls, JUNGLE_WALLS);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
@@ -568,7 +584,7 @@ int main() {
     wallColor = 0x4E4C4D;
 
     fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor, mountainWalls, MOUNTAIN_WALLS);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
@@ -628,7 +644,7 @@ int main() {
     wallColor = 0x040D23;
 
     fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor, oceanWalls, OCEAN_WALLS);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
@@ -688,7 +704,7 @@ int main() {
     wallColor = 0xE1BF92;
 
     fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor, desertWalls, DESERT_WALLS);
 
     Read_SNES();
     for (int i = 0; i < 16; i++)
