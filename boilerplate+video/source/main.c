@@ -16,15 +16,12 @@
 #define GRID_COLOR 0xFFFFFF
 #define APPLE_COLOR 0xFFFF0000
 #define SNAKE_COLOR 0xFF00FF00
-#define JUNGLE_WALLS 4
-#define MOUNTAIN_WALLS 5
-#define OCEAN_WALLS 3
-#define DESERT_WALLS 6
 
 unsigned int wallColor = 0x013220;
 
 unsigned int mapColor = 0x2E5E33;
 
+#define NUM_WALLS 2
 #define EXIT_CELL_X 30  // teleport location bottom right corner
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
