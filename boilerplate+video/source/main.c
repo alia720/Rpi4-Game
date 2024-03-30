@@ -25,7 +25,7 @@ unsigned int wallColor = 0x013220;
 unsigned int mapColor = 0x2E5E33;
 
 
-#define NUM_WALLS 47
+#define NUM_WALLS 64
 #define EXIT_CELL_X 30  // teleport location bottom right corner
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
@@ -573,101 +573,75 @@ int main() {
     JUNGLE_MAP:
 
         // For Jungle Map
-        walls[0][0].x = 2; walls[0][0].y = 2;
-        walls[0][1].x = 2; walls[0][1].y = 6;
-        walls[1][0].x = 2; walls[1][0].y = 8;
-        walls[1][1].x = 6; walls[1][1].y = 8;
-        walls[2][0].x = 6; walls[2][0].y = 2;
-        walls[2][1].x = 6; walls[2][1].y = 4;
-        walls[3][0].x = 6; walls[3][0].y = 4;
-        walls[3][1].x = 10; walls[3][1].y = 4;
-        walls[4][0].x = 10; walls[4][0].y = 2;
-        walls[4][1].x = 10; walls[4][1].y = 10;
-        walls[5][0].x = 10; walls[5][0].y = 10;
-        walls[5][1].x = 14; walls[5][1].y = 10;
-        walls[6][0].x = 14; walls[6][0].y = 2;
-        walls[6][1].x = 14; walls[6][1].y = 6;
-        walls[7][0].x = 14; walls[7][0].y = 6;
-        walls[7][1].x = 18; walls[7][1].y = 6;
-        walls[8][0].x = 18; walls[8][0].y = 2;
-        walls[8][1].x = 18; walls[8][1].y = 8;
-        walls[9][0].x = 18; walls[9][0].y = 8;
-        walls[9][1].x = 22; walls[9][1].y = 8;
-        walls[10][0].x = 22; walls[10][0].y = 2;
-        walls[10][1].x = 22; walls[10][1].y = 12;
-        walls[11][0].x = 22; walls[11][0].y = 12;
-        walls[11][1].x = 26; walls[11][1].y = 12;
-        walls[12][0].x = 26; walls[12][0].y = 2;
-        walls[12][1].x = 26; walls[12][1].y = 14;
-        walls[13][0].x = 26; walls[13][0].y = 14;
-        walls[13][1].x = 30; walls[13][1].y = 14;
-        walls[14][0].x = 30; walls[14][0].y = 2;
-        walls[14][1].x = 30; walls[14][1].y = 16;
-        walls[15][0].x = 30; walls[15][0].y = 16;
-        walls[15][1].x = 34; walls[15][1].y = 16;
-        walls[16][0].x = 34; walls[16][0].y = 2;
-        walls[16][1].x = 34; walls[16][1].y = 18;
-        walls[17][0].x = 34; walls[17][0].y = 18;
-        walls[17][1].x = 38; walls[17][1].y = 18;
-        walls[18][0].x = 38; walls[18][0].y = 2;
-        walls[18][1].x = 38; walls[18][1].y = 20;
-        walls[19][0].x = 38; walls[19][0].y = 20;
-        walls[19][1].x = 42; walls[19][1].y = 20;
-        walls[20][0].x = 42; walls[20][0].y = 2;
-        walls[20][1].x = 42; walls[20][1].y = 22;
-        walls[21][0].x = 42; walls[21][0].y = 22;
-        walls[21][1].x = 46; walls[21][1].y = 22;
-        walls[22][0].x = 46; walls[22][0].y = 2;
-        walls[22][1].x = 46; walls[22][1].y = 24;
-        walls[23][0].x = 46; walls[23][0].y = 24;
-        walls[23][1].x = 50; walls[23][1].y = 24;
-        walls[24][0].x = 50; walls[24][0].y = 2;
-        walls[24][1].x = 50; walls[24][1].y = 26;
-        walls[25][0].x = 50; walls[25][0].y = 26;
-        walls[25][1].x = 54; walls[25][1].y = 26;
-        walls[26][0].x = 54; walls[26][0].y = 2;
-        walls[26][1].x = 54; walls[26][1].y = 28;
-        walls[27][0].x = 54; walls[27][0].y = 28;
-        walls[27][1].x = 58; walls[27][1].y = 28;
-        walls[28][0].x = 58; walls[28][0].y = 2;
-        walls[28][1].x = 58; walls[28][1].y = 30;
-        walls[29][0].x = 58; walls[29][0].y = 30;
-        walls[29][1].x = 62; walls[29][1].y = 30;
-        walls[30][0].x = 62; walls[30][0].y = 2;
-        walls[30][1].x = 62; walls[30][1].y = 32;
-        walls[31][0].x = 62; walls[31][0].y = 32;
-        walls[31][1].x = 66; walls[31][1].y = 32;
-        walls[32][0].x = 66; walls[32][0].y = 2;
-        walls[32][1].x = 66; walls[32][1].y = 34;
-        walls[33][0].x = 66; walls[33][0].y = 34;
-        walls[33][1].x = 70; walls[33][1].y = 34;
-        walls[34][0].x = 70; walls[34][0].y = 2;
-        walls[34][1].x = 70; walls[34][1].y = 36;
-        walls[35][0].x = 70; walls[35][0].y = 36;
-        walls[35][1].x = 74; walls[35][1].y = 36;
-        walls[36][0].x = 74; walls[36][0].y = 2;
-        walls[36][1].x = 74; walls[36][1].y = 38;
-        walls[37][0].x = 74; walls[37][0].y = 38;
-        walls[37][1].x = 78; walls[37][1].y = 38;
-        walls[38][0].x = 78; walls[38][0].y = 2;
-        walls[38][1].x = 78; walls[38][1].y = 40;
-        walls[39][0].x = 78; walls[39][0].y = 40;
-        walls[39][1].x = 82; walls[39][1].y = 40;
-        walls[40][0].x = 82; walls[40][0].y = 2;
-        walls[40][1].x = 82; walls[40][1].y = 42;
-        walls[41][0].x = 82; walls[41][0].y = 42;
-        walls[41][1].x = 86; walls[41][1].y = 42;
-        walls[42][0].x = 86; walls[42][0].y = 2;
-        walls[42][1].x = 86; walls[42][1].y = 44;
-        walls[43][0].x = 86; walls[43][0].y = 44;
-        walls[43][1].x = 90; walls[43][1].y = 44;
-        walls[44][0].x = 90; walls[44][0].y = 2;
-        walls[44][1].x = 90; walls[44][1].y = 46;
+        
+        walls[0][0].x = 1; walls[0][0].y = 2;
+        walls[0][1].x = 1; walls[0][1].y = 8;
 
+        walls[1][0].x = 4; walls[1][0].y = 4;
+        walls[1][1].x = 8; walls[1][1].y = 4;
 
+        walls[2][0].x = 7; walls[2][0].y = 9;
+        walls[2][1].x = 7; walls[2][1].y = 14;
 
+        walls[3][0].x = 10; walls[3][0].y = 10;
+        walls[3][1].x = 16; walls[3][1].y = 10;
 
+        walls[4][0].x = 13; walls[4][0].y = 13;
+        walls[4][1].x = 13; walls[4][1].y = 19;
 
+        walls[5][0].x = 16; walls[5][0].y = 16;
+        walls[5][1].x = 22; walls[5][1].y = 16;
+
+        walls[6][0].x = 19; walls[6][0].y = 1;
+        walls[6][1].x = 19; walls[6][1].y = 7;
+
+        walls[7][0].x = 22; walls[7][0].y = 19;
+        walls[7][1].x = 28; walls[7][1].y = 19;
+
+        walls[8][0].x = 25; walls[8][0].y = 4;
+        walls[8][1].x = 25; walls[8][1].y = 10;
+
+        walls[9][0].x = 28; walls[9][0].y = 13;
+        walls[9][1].x = 34; walls[9][1].y = 13;
+
+        walls[10][0].x = 31; walls[10][0].y = 16;
+        walls[10][1].x = 31; walls[10][1].y = 22;
+
+        walls[11][0].x = 34; walls[11][0].y = 7;
+        walls[11][1].x = 40; walls[11][1].y = 7;
+
+        walls[12][0].x = 37; walls[12][0].y = 10;
+        walls[12][1].x = 37; walls[12][1].y = 16;
+
+        walls[13][0].x = 40; walls[13][0].y = 13;
+        walls[13][1].x = 46; walls[13][1].y = 13;
+
+        walls[14][0].x = 43; walls[14][0].y = 16;
+        walls[14][1].x = 43; walls[14][1].y = 22;
+
+        walls[15][0].x = 46; walls[15][0].y = 7;
+        walls[15][1].x = 52; walls[15][1].y = 7;
+
+        walls[16][0].x = 49; walls[16][0].y = 10;
+        walls[16][1].x = 49; walls[16][1].y = 16;
+
+        walls[17][0].x = 52; walls[17][0].y = 13;
+        walls[17][1].x = 58; walls[17][1].y = 13;
+
+        walls[18][0].x = 55; walls[18][0].y = 16;
+        walls[18][1].x = 55; walls[18][1].y = 22;
+
+        walls[19][0].x = 58; walls[19][0].y = 7;
+        walls[19][1].x = 64; walls[19][1].y = 7;
+
+        walls[20][0].x = 61; walls[20][0].y = 10;
+        walls[20][1].x = 61; walls[20][1].y = 16;
+
+        walls[21][0].x = 64; walls[21][0].y = 13;
+        walls[21][1].x = 70; walls[21][1].y = 13;
+
+        walls[22][0].x = 67; walls[22][0].y = 16;
+        walls[22][1].x = 67; walls[22][1].y = 22;
 
         fillScreen(mapColor);
         DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
@@ -698,7 +672,7 @@ int main() {
 
 
         boxes[1].position.x = 15;
-        boxes[1].position.y = 10;
+        boxes[1].position.y = 9;
         boxes[1].direction.x = -1;
         boxes[1].direction.y = 0;
 
@@ -741,18 +715,45 @@ int main() {
         wallColor = 0x4E4C4D;
 
         // For Mountain Map
-        walls[0][0].x = 7; walls[0][0].y = 7;
-        walls[0][1].x = 7; walls[0][1].y = 16;
-        walls[1][0].x = 12; walls[1][0].y = 12;
-        walls[1][1].x = 16; walls[1][1].y = 12;
-        walls[2][0].x = 17; walls[2][0].y = 7;
-        walls[2][1].x = 17; walls[2][1].y = 16;
-        walls[3][0].x = 22; walls[3][0].y = 12;
-        walls[3][1].x = 26; walls[3][1].y = 12;
-        walls[4][0].x = 27; walls[4][0].y = 7;
-        walls[4][1].x = 27; walls[4][1].y = 16;
-        walls[5][0].x = 32; walls[5][0].y = 12;
-        walls[5][1].x = 36; walls[5][1].y = 12;
+        walls[0][0].x = 1; walls[0][0].y = 2;
+        walls[0][1].x = 1; walls[0][1].y = 6;
+
+        walls[1][0].x = 4; walls[1][0].y = 9;
+        walls[1][1].x = 10; walls[1][1].y = 9;
+
+        walls[2][0].x = 7; walls[2][0].y = 12;
+        walls[2][1].x = 7; walls[2][1].y = 18;
+
+        walls[3][0].x = 10; walls[3][0].y = 15;
+        walls[3][1].x = 16; walls[3][1].y = 15;
+
+        walls[4][0].x = 13; walls[4][0].y = 1;
+        walls[4][1].x = 13; walls[4][1].y = 7;
+
+        walls[5][0].x = 16; walls[5][0].y = 19;
+        walls[5][1].x = 22; walls[5][1].y = 19;
+
+        walls[6][0].x = 19; walls[6][0].y = 4;
+        walls[6][1].x = 19; walls[6][1].y = 10;
+
+        walls[7][0].x = 22; walls[7][0].y = 13;
+        walls[7][1].x = 28; walls[7][1].y = 13;
+
+        walls[8][0].x = 25; walls[8][0].y = 16;
+        walls[8][1].x = 25; walls[8][1].y = 22;
+
+        walls[9][0].x = 28; walls[9][0].y = 7;
+        walls[9][1].x = 34; walls[9][1].y = 7;
+
+        walls[10][0].x = 31; walls[10][0].y = 10;
+        walls[10][1].x = 31; walls[10][1].y = 16;
+
+        walls[11][0].x = 34; walls[11][0].y = 13;
+        walls[11][1].x = 40; walls[11][1].y = 13;
+
+        walls[12][0].x = 37; walls[12][0].y = 16;
+        walls[12][1].x = 37; walls[12][1].y = 22;
+
 
 
 
@@ -830,18 +831,45 @@ int main() {
         wallColor = 0x040D23;
 
         // For Ocean Map
-        walls[0][0].x = 9; walls[0][0].y = 9;
-        walls[0][1].x = 9; walls[0][1].y = 18;
-        walls[1][0].x = 14; walls[1][0].y = 14;
-        walls[1][1].x = 18; walls[1][1].y = 14;
-        walls[2][0].x = 19; walls[2][0].y = 9;
-        walls[2][1].x = 19; walls[2][1].y = 18;
-        walls[3][0].x = 24; walls[3][0].y = 14;
-        walls[3][1].x = 28; walls[3][1].y = 14;
-        walls[4][0].x = 29; walls[4][0].y = 9;
-        walls[4][1].x = 29; walls[4][1].y = 18;
-        walls[5][0].x = 34; walls[5][0].y = 14;
-        walls[5][1].x = 38; walls[5][1].y = 14;
+        walls[0][0].x = 1; walls[0][0].y = 2;
+        walls[0][1].x = 1; walls[0][1].y = 7;
+
+        walls[1][0].x = 4; walls[1][0].y = 4;
+        walls[1][1].x = 10; walls[1][1].y = 4;
+
+        walls[2][0].x = 7; walls[2][0].y = 7;
+        walls[2][1].x = 7; walls[2][1].y = 13;
+
+        walls[3][0].x = 10; walls[3][0].y = 10;
+        walls[3][1].x = 16; walls[3][1].y = 10;
+
+        walls[4][0].x = 13; walls[4][0].y = 13;
+        walls[4][1].x = 13; walls[4][1].y = 19;
+
+        walls[5][0].x = 16; walls[5][0].y = 16;
+        walls[5][1].x = 22; walls[5][1].y = 16;
+
+        walls[6][0].x = 19; walls[6][0].y = 1;
+        walls[6][1].x = 19; walls[6][1].y = 7;
+
+        walls[7][0].x = 22; walls[7][0].y = 19;
+        walls[7][1].x = 28; walls[7][1].y = 19;
+
+        walls[8][0].x = 25; walls[8][0].y = 4;
+        walls[8][1].x = 25; walls[8][1].y = 10;
+
+        walls[9][0].x = 28; walls[9][0].y = 13;
+        walls[9][1].x = 34; walls[9][1].y = 13;
+
+        walls[10][0].x = 31; walls[10][0].y = 16;
+        walls[10][1].x = 31; walls[10][1].y = 22;
+
+        walls[11][0].x = 34; walls[11][0].y = 7;
+        walls[11][1].x = 40; walls[11][1].y = 7;
+
+        walls[12][0].x = 37; walls[12][0].y = 10;
+        walls[12][1].x = 37; walls[12][1].y = 16;
+
 
 
 
@@ -918,18 +946,45 @@ int main() {
         wallColor = 0xE1BF92;
 
         // For Desert Map
-        walls[0][0].x = 11; walls[0][0].y = 11;
-        walls[0][1].x = 11; walls[0][1].y = 20;
-        walls[1][0].x = 16; walls[1][0].y = 16;
-        walls[1][1].x = 20; walls[1][1].y = 16;
-        walls[2][0].x = 21; walls[2][0].y = 11;
-        walls[2][1].x = 21; walls[2][1].y = 20;
-        walls[3][0].x = 26; walls[3][0].y = 16;
-        walls[3][1].x = 30; walls[3][1].y = 16;
-        walls[4][0].x = 31; walls[4][0].y = 11;
-        walls[4][1].x = 31; walls[4][1].y = 20;
-        walls[5][0].x = 36; walls[5][0].y = 16;
-        walls[5][1].x = 40; walls[5][1].y = 16;
+        walls[0][0].x = 1; walls[0][0].y = 2;
+        walls[0][1].x = 1; walls[0][1].y = 9;
+
+        walls[1][0].x = 4; walls[1][0].y = 6;
+        walls[1][1].x = 10; walls[1][1].y = 6;
+
+        walls[2][0].x = 7; walls[2][0].y = 9;
+        walls[2][1].x = 7; walls[2][1].y = 15;
+
+        walls[3][0].x = 10; walls[3][0].y = 12;
+        walls[3][1].x = 16; walls[3][1].y = 12;
+
+        walls[4][0].x = 13; walls[4][0].y = 15;
+        walls[4][1].x = 13; walls[4][1].y = 21;
+
+        walls[5][0].x = 16; walls[5][0].y = 18;
+        walls[5][1].x = 22; walls[5][1].y = 18;
+
+        walls[6][0].x = 19; walls[6][0].y = 3;
+        walls[6][1].x = 19; walls[6][1].y = 9;
+
+        walls[7][0].x = 22; walls[7][0].y = 15;
+        walls[7][1].x = 28; walls[7][1].y = 15;
+
+        walls[8][0].x = 25; walls[8][0].y = 1;
+        walls[8][1].x = 25; walls[8][1].y = 7;
+
+        walls[9][0].x = 28; walls[9][0].y = 19;
+        walls[9][1].x = 34; walls[9][1].y = 19;
+
+        walls[10][0].x = 31; walls[10][0].y = 4;
+        walls[10][1].x = 31; walls[10][1].y = 10;
+
+        walls[11][0].x = 34; walls[11][0].y = 13;
+        walls[11][1].x = 40; walls[11][1].y = 13;
+
+        walls[12][0].x = 37; walls[12][0].y = 16;
+        walls[12][1].x = 37; walls[12][1].y = 22;
+
 
 
 
