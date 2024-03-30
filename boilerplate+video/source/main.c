@@ -10,23 +10,24 @@
 #include "easyButton.h"
 #include "hardButton.h"
 
+
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
 #define CELL_SIZE 32
 #define GRID_COLOR 0xFFFFFF
 #define APPLE_COLOR 0xFFFF0000
 #define SNAKE_COLOR 0xFF00FF00
-#define EXIT_CELL_X 30  // teleport location bottom right corner
-#define EXIT_CELL_Y 22
+
 
 unsigned int wallColor = 0x013220;
 
+
 unsigned int mapColor = 0x2E5E33;
 
-int NUM_WALLS_JUNGLE 2
-int NUM_WALLS_MOUNTAIN 3
-int NUM_WALLS_OCEAN 4
-int NUM_WALLS_DESERT 5
+
+#define NUM_WALLS 47
+#define EXIT_CELL_X 30  // teleport location bottom right corner
+#define EXIT_CELL_Y 22
 int roomStatus = 0;
 
 
@@ -35,34 +36,8 @@ typedef struct {
     int y;
 } Position;
 
-Position (*walls)[2];
-int NUM_WALLS;
 
-Position walls_jungle[NUM_WALLS_JUNGLE][2] = {
-    {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}} // Horizontal wall
-};
-
-Position walls_mountain[NUM_WALLS_MOUNTAIN][2] = {
-    {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}}, // Horizontal wall
-    {{15, 15}, {19, 15}} // Another horizontal wall
-};
-
-Position walls_ocean[NUM_WALLS_OCEAN][2] = {
-    {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}}, // Horizontal wall
-    {{15, 15}, {19, 15}}, // Another horizontal wall
-    {{20, 20}, {24, 20}} // Yet another horizontal wall
-};
-
-Position walls_desert[NUM_WALLS_DESERT][2] = {
-    {{5, 5}, {5, 14}}, // Vertical wall
-    {{10, 10}, {14, 10}}, // Horizontal wall
-    {{15, 15}, {19, 15}}, // Another horizontal wall
-    {{20, 20}, {24, 20}}, // Yet another horizontal wall
-    {{25, 25}, {29, 25}} // And another horizontal wall
-};
+Position walls[NUM_WALLS][2];
 
 typedef struct {
     Position positions[GRID_WIDTH * GRID_HEIGHT];
@@ -72,25 +47,32 @@ typedef struct {
     int hearts;
 } Snake;
 
+
 // Define structure for moving box
 typedef struct {
     Position position;
     Position direction;
 } Box;
 
+
 #define NUM_BOXES 3
 Box boxes[NUM_BOXES]; // Define array of moving boxes
 
+
 unsigned char* background_image = startScreen.pixel_data;
+
 
 unsigned int seed = 12345; // Choose a seed value
 
+
 int selectedButton = 0;
+
 
 unsigned int my_rand() {
     seed = seed * 1103515245 + 12345;
     return (unsigned int)(seed / 65536) % 32768;
 }
+
 
 void* memcpy(void* dest, const void* src, size_t n) {
     char* d = dest;
@@ -101,6 +83,7 @@ void* memcpy(void* dest, const void* src, size_t n) {
     return dest;
 }
 
+
 // Function to update box positions
 void UpdateBoxes() {
     for (int i = 0; i < NUM_BOXES; i++) {
@@ -110,9 +93,11 @@ void UpdateBoxes() {
                  (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
                  mapColor, 1);
 
+
         // Update the box's position
         boxes[i].position.x += boxes[i].direction.x;
         boxes[i].position.y += boxes[i].direction.y;
+
 
         // Check if the new position is outside the grid boundaries
         if (boxes[i].position.x <= 0 || boxes[i].position.x >= GRID_WIDTH - 1 ||
@@ -121,23 +106,29 @@ void UpdateBoxes() {
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
 
+
             // Update the box's position
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
+
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
+
 
         if (IsInsideWall(boxes[i].position)) {
             boxes[i].direction.x *= -1;
             boxes[i].direction.y *= -1;
 
+
             // Update the box's position
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
+
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
+
 
         // Draw the box at its new position
         drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
@@ -145,6 +136,7 @@ void UpdateBoxes() {
                  APPLE_COLOR, 1);
     }
 }
+
 
 int CheckBoxCollision(Snake* snake) {
     for (int i = 0; i < NUM_BOXES; i++) {
@@ -161,10 +153,12 @@ int CheckBoxCollision(Snake* snake) {
                 snake->positions[0].y = GRID_HEIGHT / 2;
                 snake->length = 1;  // Reset the snake's length
 
+
                 // Redraw the snake's head
                 Position headPos = snake->positions[0];
                 drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
 
                 // Clear the snake's tail
                 Position lastPos = snake->positions[snake->length - 1];
@@ -177,6 +171,7 @@ int CheckBoxCollision(Snake* snake) {
     return 0; // No collision
 }
 
+
 // Declare the functions before they are used
 void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColor) {
     // Draw veritcal lines
@@ -184,10 +179,12 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(x * cellSize, 0, x * cellSize, gridHeight * cellSize - 1, gridColor, 0);
     }
 
+
     for (int y = 0; y <= gridHeight; y++) {
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 }
+
 
 // Add a new function to check if a position is inside any of the walls
 int IsInsideWall(Position pos) {
@@ -207,9 +204,11 @@ int IsInsideWall(Position pos) {
     return 0;
 }
 
+
 void DrawApple(Position apple) {
     drawRect(apple.x * CELL_SIZE, apple.y * CELL_SIZE, (apple.x + 1) * CELL_SIZE - 1, (apple.y + 1) * CELL_SIZE - 1, APPLE_COLOR, 1);
 }
+
 
 void DrawSnake(Snake snake) {
     for (int i = 0; i < snake.length; i++) {
@@ -217,6 +216,7 @@ void DrawSnake(Snake snake) {
         drawRect(pos.x * CELL_SIZE, pos.y * CELL_SIZE, (pos.x + 1) * CELL_SIZE - 1, (pos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
     }
 }
+
 
 void GenerateApple(Snake* snake) {
     while (1) {
@@ -237,6 +237,7 @@ void GenerateApple(Snake* snake) {
     }
 }
 
+
 // Add a new function to draw the wall
 void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColor) {
     // Draw the top and bottom walls
@@ -245,28 +246,42 @@ void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColo
         drawRect(x * cellSize, (gridHeight - 1) * cellSize, (x + 1) * cellSize - 1, gridHeight * cellSize - 1, wallColor, 1); // Bottom wall
     }
 
+
     // Draw the left and right walls
     for (int y = 0; y < gridHeight; y++) {
         drawRect(0, y * cellSize, cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Left wall
         drawRect((gridWidth - 1) * cellSize, y * cellSize, gridWidth * cellSize - 1, (y + 1) * cellSize - 1, wallColor, 1); // Right wall
     }
 
-    // Draw some maze-like walls inside the grid
-    drawRect(5 * cellSize, 5 * cellSize, 6 * cellSize - 1, 15 * cellSize - 1, wallColor, 1);
-    drawRect(10 * cellSize, 10 * cellSize, 15 * cellSize - 1, 11 * cellSize - 1, wallColor, 1);
+
+    // Draw the walls inside the grid according to the walls array
+    for (int i = 0; i < NUM_WALLS; i++) {
+        Position start = walls[i][0];
+        Position end = walls[i][1];
+        if (start.x == end.x) { // Vertical wall
+            drawRect(start.x * cellSize, start.y * cellSize, (start.x + 1) * cellSize - 1, (end.y + 1) * cellSize - 1, wallColor, 1);
+        } else { // Horizontal wall
+            drawRect(start.x * cellSize, start.y * cellSize, (end.x + 1) * cellSize - 1, (start.y + 1) * cellSize - 1, wallColor, 1);
+        }
+    }
+
 }
+
 
 void MoveSnake(Snake* snake) {
     Position lastPos = snake->positions[snake->length - 1]; // Save the last position
+
 
     // Shift the positions
     for (int i = snake->length - 1; i > 0; i--) {
         snake->positions[i] = snake->positions[i - 1];
     }
 
+
     // Update the head position
     snake->positions[0].x += snake->direction.x;
     snake->positions[0].y += snake->direction.y;
+
 
     // Check for collisions with the wall or going out of bounds
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
@@ -282,10 +297,12 @@ void MoveSnake(Snake* snake) {
             snake->positions[0].y = GRID_HEIGHT / 2;
             snake->length = 1;  // Reset the snake's length
 
+
             // Redraw the snake's head
             Position headPos = snake->positions[0];
             drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
 
             // Clear the snake's tail
             drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
@@ -301,6 +318,7 @@ void MoveSnake(Snake* snake) {
         drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
 
+
         // Clear the snake's tail
         drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
@@ -309,9 +327,13 @@ void MoveSnake(Snake* snake) {
 
 
 
+
+
+
 void ReadController(Snake* snake) {
     Read_SNES();
     int buttonPressed = 0;
+
 
     for (int i = 0; i < 16; i++)
     {
@@ -361,6 +383,7 @@ void ReadController(Snake* snake) {
         }
     }
 
+
     // If no button is pressed, stop the snake
     if (!buttonPressed) {
         snake->direction.x = 0;
@@ -370,18 +393,24 @@ void ReadController(Snake* snake) {
 
 
 
+
+
+
 int main() {
     init_framebuffer();
+
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
     drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
 
+
     // Initialize GPIO Pins
     Init_GPIO(SNES_LATCH, 1);
     Init_GPIO(SNES_CLOCK, 1);
     Init_GPIO(SNES_DATA, 0);
+
 
     Read_SNES();
     for(int i = 0; i <  16; i++)
@@ -389,12 +418,15 @@ int main() {
         previousButton[i] = buttons[i];
     }
 
+
     int gameStarted = 0;
+
 
     while(1)
     {
         // Read the current button states
         Read_SNES();
+
 
         // Check each button
         for (int i = 0; i < 16; i++)
@@ -435,10 +467,12 @@ int main() {
                         }
                 }
 
+
                 // Update the previous button state
                 previousButton[i] = buttons[i];
             }
         }
+
 
         // Update the screen based on the selected button
         if(gameStarted == 0) // If the game has not started, draw the start and quit buttons
@@ -468,12 +502,14 @@ int main() {
             }
         }
 
+
         if(gameStarted == 1) // If the game has started, wait for the user to select a difficulty
         {
             while(1)
             {
                 // Read the current button states
                 Read_SNES();
+
 
                 // Check each button
                 for (int i = 0; i < 16; i++)
@@ -511,10 +547,12 @@ int main() {
                                 }
                         }
 
+
                         // Update the previous button state
                         previousButton[i] = buttons[i];
                     }
                 }
+
 
                 // Update the screen based on the selected button
                 if(selectedButton == 0)
@@ -531,252 +569,435 @@ int main() {
         }
     }
 
+
     JUNGLE_MAP:
 
-    Position (*walls)[2] = walls_jungle;
-    int NUM_WALLS = NUM_WALLS_JUNGLE;
+        // For Jungle Map
+        walls[0][0].x = 2; walls[0][0].y = 2;
+        walls[0][1].x = 2; walls[0][1].y = 6;
+        walls[1][0].x = 2; walls[1][0].y = 8;
+        walls[1][1].x = 6; walls[1][1].y = 8;
+        walls[2][0].x = 6; walls[2][0].y = 2;
+        walls[2][1].x = 6; walls[2][1].y = 4;
+        walls[3][0].x = 6; walls[3][0].y = 4;
+        walls[3][1].x = 10; walls[3][1].y = 4;
+        walls[4][0].x = 10; walls[4][0].y = 2;
+        walls[4][1].x = 10; walls[4][1].y = 10;
+        walls[5][0].x = 10; walls[5][0].y = 10;
+        walls[5][1].x = 14; walls[5][1].y = 10;
+        walls[6][0].x = 14; walls[6][0].y = 2;
+        walls[6][1].x = 14; walls[6][1].y = 6;
+        walls[7][0].x = 14; walls[7][0].y = 6;
+        walls[7][1].x = 18; walls[7][1].y = 6;
+        walls[8][0].x = 18; walls[8][0].y = 2;
+        walls[8][1].x = 18; walls[8][1].y = 8;
+        walls[9][0].x = 18; walls[9][0].y = 8;
+        walls[9][1].x = 22; walls[9][1].y = 8;
+        walls[10][0].x = 22; walls[10][0].y = 2;
+        walls[10][1].x = 22; walls[10][1].y = 12;
+        walls[11][0].x = 22; walls[11][0].y = 12;
+        walls[11][1].x = 26; walls[11][1].y = 12;
+        walls[12][0].x = 26; walls[12][0].y = 2;
+        walls[12][1].x = 26; walls[12][1].y = 14;
+        walls[13][0].x = 26; walls[13][0].y = 14;
+        walls[13][1].x = 30; walls[13][1].y = 14;
+        walls[14][0].x = 30; walls[14][0].y = 2;
+        walls[14][1].x = 30; walls[14][1].y = 16;
+        walls[15][0].x = 30; walls[15][0].y = 16;
+        walls[15][1].x = 34; walls[15][1].y = 16;
+        walls[16][0].x = 34; walls[16][0].y = 2;
+        walls[16][1].x = 34; walls[16][1].y = 18;
+        walls[17][0].x = 34; walls[17][0].y = 18;
+        walls[17][1].x = 38; walls[17][1].y = 18;
+        walls[18][0].x = 38; walls[18][0].y = 2;
+        walls[18][1].x = 38; walls[18][1].y = 20;
+        walls[19][0].x = 38; walls[19][0].y = 20;
+        walls[19][1].x = 42; walls[19][1].y = 20;
+        walls[20][0].x = 42; walls[20][0].y = 2;
+        walls[20][1].x = 42; walls[20][1].y = 22;
+        walls[21][0].x = 42; walls[21][0].y = 22;
+        walls[21][1].x = 46; walls[21][1].y = 22;
+        walls[22][0].x = 46; walls[22][0].y = 2;
+        walls[22][1].x = 46; walls[22][1].y = 24;
+        walls[23][0].x = 46; walls[23][0].y = 24;
+        walls[23][1].x = 50; walls[23][1].y = 24;
+        walls[24][0].x = 50; walls[24][0].y = 2;
+        walls[24][1].x = 50; walls[24][1].y = 26;
+        walls[25][0].x = 50; walls[25][0].y = 26;
+        walls[25][1].x = 54; walls[25][1].y = 26;
+        walls[26][0].x = 54; walls[26][0].y = 2;
+        walls[26][1].x = 54; walls[26][1].y = 28;
+        walls[27][0].x = 54; walls[27][0].y = 28;
+        walls[27][1].x = 58; walls[27][1].y = 28;
+        walls[28][0].x = 58; walls[28][0].y = 2;
+        walls[28][1].x = 58; walls[28][1].y = 30;
+        walls[29][0].x = 58; walls[29][0].y = 30;
+        walls[29][1].x = 62; walls[29][1].y = 30;
+        walls[30][0].x = 62; walls[30][0].y = 2;
+        walls[30][1].x = 62; walls[30][1].y = 32;
+        walls[31][0].x = 62; walls[31][0].y = 32;
+        walls[31][1].x = 66; walls[31][1].y = 32;
+        walls[32][0].x = 66; walls[32][0].y = 2;
+        walls[32][1].x = 66; walls[32][1].y = 34;
+        walls[33][0].x = 66; walls[33][0].y = 34;
+        walls[33][1].x = 70; walls[33][1].y = 34;
+        walls[34][0].x = 70; walls[34][0].y = 2;
+        walls[34][1].x = 70; walls[34][1].y = 36;
+        walls[35][0].x = 70; walls[35][0].y = 36;
+        walls[35][1].x = 74; walls[35][1].y = 36;
+        walls[36][0].x = 74; walls[36][0].y = 2;
+        walls[36][1].x = 74; walls[36][1].y = 38;
+        walls[37][0].x = 74; walls[37][0].y = 38;
+        walls[37][1].x = 78; walls[37][1].y = 38;
+        walls[38][0].x = 78; walls[38][0].y = 2;
+        walls[38][1].x = 78; walls[38][1].y = 40;
+        walls[39][0].x = 78; walls[39][0].y = 40;
+        walls[39][1].x = 82; walls[39][1].y = 40;
+        walls[40][0].x = 82; walls[40][0].y = 2;
+        walls[40][1].x = 82; walls[40][1].y = 42;
+        walls[41][0].x = 82; walls[41][0].y = 42;
+        walls[41][1].x = 86; walls[41][1].y = 42;
+        walls[42][0].x = 86; walls[42][0].y = 2;
+        walls[42][1].x = 86; walls[42][1].y = 44;
+        walls[43][0].x = 86; walls[43][0].y = 44;
+        walls[43][1].x = 90; walls[43][1].y = 44;
+        walls[44][0].x = 90; walls[44][0].y = 2;
+        walls[44][1].x = 90; walls[44][1].y = 46;
 
-    fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
-    Read_SNES();
-    for (int i = 0; i < 16; i++)
-    {
-        previousButton[i] = buttons[i];
-    }
 
-    Snake snake;
-    snake.length = 1;
-    snake.positions[0].x = GRID_WIDTH / 2;
-    snake.positions[0].y = GRID_HEIGHT / 2;
-    snake.direction.x = 0;
-    snake.direction.y = 0;
-    snake.hearts = 3;
-    //GenerateApple(&snake);
 
-    // Initialize starting positions and directions for each box
-    boxes[0].position.x = 5;
-    boxes[0].position.y = 5;
-    boxes[0].direction.x = 1;
-    boxes[0].direction.y = 1;
 
-    boxes[1].position.x = 15;
-    boxes[1].position.y = 10;
-    boxes[1].direction.x = -1;
-    boxes[1].direction.y = 0;
 
-    boxes[2].position.x = 25;
-    boxes[2].position.y = 15;
-    boxes[2].direction.x = 0;
-    boxes[2].direction.y = -1;
+        fillScreen(mapColor);
+        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
-    while (1) {
-        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-        // DrawApple(snake.apple);
-        DrawSnake(snake);
-        ReadController(&snake);
-        MoveSnake(&snake);
 
-        // Update box positions
-        UpdateBoxes();
+        Read_SNES();
+        for (int i = 0; i < 16; i++)
+        {
+            previousButton[i] = buttons[i];
+        }
 
-        // Check collision with boxes
-        CheckBoxCollision(&snake);
 
-        if (roomStatus == 1) {
-            goto MOUNTAIN_MAP;
-        }      
-    }
+        Snake snake;
+        snake.length = 1;
+        snake.positions[0].x = 1;
+        snake.positions[0].y = 1;
+        snake.direction.x = 0;
+        snake.direction.y = 0;
+        snake.hearts = 3;
+        //GenerateApple(&snake);
+
+
+        // Initialize starting positions and directions for each box
+        boxes[0].position.x = 5;
+        boxes[0].position.y = 5;
+        boxes[0].direction.x = 1;
+        boxes[0].direction.y = 1;
+
+
+        boxes[1].position.x = 15;
+        boxes[1].position.y = 10;
+        boxes[1].direction.x = -1;
+        boxes[1].direction.y = 0;
+
+
+        boxes[2].position.x = 25;
+        boxes[2].position.y = 15;
+        boxes[2].direction.x = 0;
+        boxes[2].direction.y = -1;
+
+
+        while (1) {
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            // DrawApple(snake.apple);
+            DrawSnake(snake);
+            ReadController(&snake);
+            MoveSnake(&snake);
+
+
+            // Update box positions
+            UpdateBoxes();
+
+
+            // Check collision with boxes
+            CheckBoxCollision(&snake);
+
+
+            if (roomStatus == 1) {
+                goto MOUNTAIN_MAP;
+            }      
+        }
+
 
     MOUNTAIN_MAP:
 
-    walls = walls_mountain;
-    NUM_WALLS = NUM_WALLS_MOUNTAIN;
 
-    roomStatus = 0;
+        roomStatus = 0;
 
-    mapColor = 0x808080;
-    wallColor = 0x4E4C4D;
 
-    fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+        mapColor = 0x808080;
+        wallColor = 0x4E4C4D;
 
-    Read_SNES();
-    for (int i = 0; i < 16; i++)
-    {
-        previousButton[i] = buttons[i];
-    }
+        // For Mountain Map
+        walls[0][0].x = 7; walls[0][0].y = 7;
+        walls[0][1].x = 7; walls[0][1].y = 16;
+        walls[1][0].x = 12; walls[1][0].y = 12;
+        walls[1][1].x = 16; walls[1][1].y = 12;
+        walls[2][0].x = 17; walls[2][0].y = 7;
+        walls[2][1].x = 17; walls[2][1].y = 16;
+        walls[3][0].x = 22; walls[3][0].y = 12;
+        walls[3][1].x = 26; walls[3][1].y = 12;
+        walls[4][0].x = 27; walls[4][0].y = 7;
+        walls[4][1].x = 27; walls[4][1].y = 16;
+        walls[5][0].x = 32; walls[5][0].y = 12;
+        walls[5][1].x = 36; walls[5][1].y = 12;
 
-    // Snake snake;
-    snake.length = 1;
-    snake.positions[0].x = GRID_WIDTH / 2;
-    snake.positions[0].y = GRID_HEIGHT / 2;
-    snake.direction.x = 0;
-    snake.direction.y = 0;
-    snake.hearts = 3;
-    //GenerateApple(&snake);
 
-    // Initialize starting positions and directions for each box
-    boxes[0].position.x = 5;
-    boxes[0].position.y = 5;
-    boxes[0].direction.x = 1;
-    boxes[0].direction.y = 1;
 
-    boxes[1].position.x = 15;
-    boxes[1].position.y = 10;
-    boxes[1].direction.x = -1;
-    boxes[1].direction.y = 0;
 
-    boxes[2].position.x = 25;
-    boxes[2].position.y = 15;
-    boxes[2].direction.x = 0;
-    boxes[2].direction.y = -1;
+        fillScreen(mapColor);
+        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
-    while (1) {
-        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-        // DrawApple(snake.apple);
-        DrawSnake(snake);
-        ReadController(&snake);
-        MoveSnake(&snake);
 
-        // Update box positions
-        UpdateBoxes();
+        Read_SNES();
+        for (int i = 0; i < 16; i++)
+        {
+            previousButton[i] = buttons[i];
+        }
 
-        // Check collision with boxes
-        CheckBoxCollision(&snake);
 
-        if (roomStatus == 1) {
-            goto OCEAN_MAP;
-        }      
-      
-    }
+        // Snake snake;
+        snake.length = 1;
+        snake.positions[0].x = 1;
+        snake.positions[0].y = 1;
+        snake.direction.x = 0;
+        snake.direction.y = 0;
+        snake.hearts = 3;
+        //GenerateApple(&snake);
+
+
+        // Initialize starting positions and directions for each box
+        boxes[0].position.x = 5;
+        boxes[0].position.y = 5;
+        boxes[0].direction.x = 1;
+        boxes[0].direction.y = 1;
+
+
+        boxes[1].position.x = 15;
+        boxes[1].position.y = 10;
+        boxes[1].direction.x = -1;
+        boxes[1].direction.y = 0;
+
+
+        boxes[2].position.x = 25;
+        boxes[2].position.y = 15;
+        boxes[2].direction.x = 0;
+        boxes[2].direction.y = -1;
+
+
+        while (1) {
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            // DrawApple(snake.apple);
+            DrawSnake(snake);
+            ReadController(&snake);
+            MoveSnake(&snake);
+
+
+            // Update box positions
+            UpdateBoxes();
+
+
+            // Check collision with boxes
+            CheckBoxCollision(&snake);
+
+
+            if (roomStatus == 1) {
+                goto OCEAN_MAP;
+            }      
+        
+        }
+
 
     OCEAN_MAP:
 
-    walls = walls_ocean;
-    NUM_WALLS = NUM_WALLS_OCEAN;
 
-    roomStatus = 0;
+        roomStatus = 0;
 
-    mapColor = 0x174AB0;
-    wallColor = 0x040D23;
 
-    fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+        mapColor = 0x174AB0;
+        wallColor = 0x040D23;
 
-    Read_SNES();
-    for (int i = 0; i < 16; i++)
-    {
-        previousButton[i] = buttons[i];
-    }
+        // For Ocean Map
+        walls[0][0].x = 9; walls[0][0].y = 9;
+        walls[0][1].x = 9; walls[0][1].y = 18;
+        walls[1][0].x = 14; walls[1][0].y = 14;
+        walls[1][1].x = 18; walls[1][1].y = 14;
+        walls[2][0].x = 19; walls[2][0].y = 9;
+        walls[2][1].x = 19; walls[2][1].y = 18;
+        walls[3][0].x = 24; walls[3][0].y = 14;
+        walls[3][1].x = 28; walls[3][1].y = 14;
+        walls[4][0].x = 29; walls[4][0].y = 9;
+        walls[4][1].x = 29; walls[4][1].y = 18;
+        walls[5][0].x = 34; walls[5][0].y = 14;
+        walls[5][1].x = 38; walls[5][1].y = 14;
 
-    // Snake snake;
-    snake.length = 1;
-    snake.positions[0].x = GRID_WIDTH / 2;
-    snake.positions[0].y = GRID_HEIGHT / 2;
-    snake.direction.x = 0;
-    snake.direction.y = 0;
-    snake.hearts = 3;
-    //GenerateApple(&snake);
 
-    // Initialize starting positions and directions for each box
-    boxes[0].position.x = 5;
-    boxes[0].position.y = 5;
-    boxes[0].direction.x = 1;
-    boxes[0].direction.y = 1;
 
-    boxes[1].position.x = 15;
-    boxes[1].position.y = 10;
-    boxes[1].direction.x = -1;
-    boxes[1].direction.y = 0;
+        fillScreen(mapColor);
+        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
-    boxes[2].position.x = 25;
-    boxes[2].position.y = 15;
-    boxes[2].direction.x = 0;
-    boxes[2].direction.y = -1;
 
-    while (1) {
-        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-        // DrawApple(snake.apple);
-        DrawSnake(snake);
-        ReadController(&snake);
-        MoveSnake(&snake);
+        Read_SNES();
+        for (int i = 0; i < 16; i++)
+        {
+            previousButton[i] = buttons[i];
+        }
 
-        // Update box positions
-        UpdateBoxes();
 
-        // Check collision with boxes
-        CheckBoxCollision(&snake);
+        // Snake snake;
+        snake.length = 1;
+        snake.positions[0].x = 1;
+        snake.positions[0].y = 1;
+        snake.direction.x = 0;
+        snake.direction.y = 0;
+        snake.hearts = 3;
+        //GenerateApple(&snake);
 
-        if (roomStatus == 1) {
-            goto DESERT_MAP;
-        }      
-      
-    }
+
+        // Initialize starting positions and directions for each box
+        boxes[0].position.x = 5;
+        boxes[0].position.y = 5;
+        boxes[0].direction.x = 1;
+        boxes[0].direction.y = 1;
+
+
+        boxes[1].position.x = 15;
+        boxes[1].position.y = 10;
+        boxes[1].direction.x = -1;
+        boxes[1].direction.y = 0;
+
+
+        boxes[2].position.x = 25;
+        boxes[2].position.y = 15;
+        boxes[2].direction.x = 0;
+        boxes[2].direction.y = -1;
+
+
+        while (1) {
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            // DrawApple(snake.apple);
+            DrawSnake(snake);
+            ReadController(&snake);
+            MoveSnake(&snake);
+
+
+            // Update box positions
+            UpdateBoxes();
+
+
+            // Check collision with boxes
+            CheckBoxCollision(&snake);
+
+
+            if (roomStatus == 1) {
+                goto DESERT_MAP;
+            }      
+        
+        }
+
 
     DESERT_MAP:
 
-    walls = walls_desert;
-    NUM_WALLS = NUM_WALLS_DESERT;
 
-    roomStatus = 0;
+        roomStatus = 0;
 
-    mapColor = 0xC2B280;
-    wallColor = 0xE1BF92;
 
-    fillScreen(mapColor);
-    DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
+        mapColor = 0xC2B280;
+        wallColor = 0xE1BF92;
 
-    Read_SNES();
-    for (int i = 0; i < 16; i++)
-    {
-        previousButton[i] = buttons[i];
-    }
+        // For Desert Map
+        walls[0][0].x = 11; walls[0][0].y = 11;
+        walls[0][1].x = 11; walls[0][1].y = 20;
+        walls[1][0].x = 16; walls[1][0].y = 16;
+        walls[1][1].x = 20; walls[1][1].y = 16;
+        walls[2][0].x = 21; walls[2][0].y = 11;
+        walls[2][1].x = 21; walls[2][1].y = 20;
+        walls[3][0].x = 26; walls[3][0].y = 16;
+        walls[3][1].x = 30; walls[3][1].y = 16;
+        walls[4][0].x = 31; walls[4][0].y = 11;
+        walls[4][1].x = 31; walls[4][1].y = 20;
+        walls[5][0].x = 36; walls[5][0].y = 16;
+        walls[5][1].x = 40; walls[5][1].y = 16;
 
-    // Snake snake;
-    snake.length = 1;
-    snake.positions[0].x = GRID_WIDTH / 2;
-    snake.positions[0].y = GRID_HEIGHT / 2;
-    snake.direction.x = 0;
-    snake.direction.y = 0;
-    snake.hearts = 3;
-    //GenerateApple(&snake);
 
-    // Initialize starting positions and directions for each box
-    boxes[0].position.x = 5;
-    boxes[0].position.y = 5;
-    boxes[0].direction.x = 1;
-    boxes[0].direction.y = 1;
 
-    boxes[1].position.x = 15;
-    boxes[1].position.y = 10;
-    boxes[1].direction.x = -1;
-    boxes[1].direction.y = 0;
+        fillScreen(mapColor);
+        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
-    boxes[2].position.x = 25;
-    boxes[2].position.y = 15;
-    boxes[2].direction.x = 0;
-    boxes[2].direction.y = -1;
 
-    while (1) {
-        DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-        // DrawApple(snake.apple);
-        DrawSnake(snake);
-        ReadController(&snake);
-        MoveSnake(&snake);
+        Read_SNES();
+        for (int i = 0; i < 16; i++)
+        {
+            previousButton[i] = buttons[i];
+        }
 
-        // Update box positions
-        UpdateBoxes();
 
-        // Check collision with boxes
-        CheckBoxCollision(&snake);
+        // Snake snake;
+        snake.length = 1;
+        snake.positions[0].x = 1;
+        snake.positions[0].y = 1;
+        snake.direction.x = 0;
+        snake.direction.y = 0;
+        snake.hearts = 3;
+        //GenerateApple(&snake);
 
-        if (roomStatus == 1) {
-            fillScreen(00000);
-            while (1) {} // Enter an infinite loop
-        }      
-      
-    }
+
+        // Initialize starting positions and directions for each box
+        boxes[0].position.x = 5;
+        boxes[0].position.y = 5;
+        boxes[0].direction.x = 1;
+        boxes[0].direction.y = 1;
+
+
+        boxes[1].position.x = 15;
+        boxes[1].position.y = 10;
+        boxes[1].direction.x = -1;
+        boxes[1].direction.y = 0;
+
+
+        boxes[2].position.x = 25;
+        boxes[2].position.y = 15;
+        boxes[2].direction.x = 0;
+        boxes[2].direction.y = -1;
+
+
+        while (1) {
+            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            // DrawApple(snake.apple);
+            DrawSnake(snake);
+            ReadController(&snake);
+            MoveSnake(&snake);
+
+
+            // Update box positions
+            UpdateBoxes();
+
+
+            // Check collision with boxes
+            CheckBoxCollision(&snake);
+
+
+            if (roomStatus == 1) {
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            }      
+        
+        }
+
 
     return 0;
 }
+
+
