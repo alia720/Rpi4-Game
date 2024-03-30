@@ -191,8 +191,8 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
 }
 
 // Add a new function to check if a position is inside any of the walls
-int IsInsideWall(Position pos, Position walls[][2], int numWalls) {
-    for (int i = 0; i < numWalls; i++) {
+int IsInsideWall(Position pos) {
+    for (int i = 0; i < NUM_WALLS; i++) {
         Position wallStart = walls[i][0];
         Position wallEnd = walls[i][1];
         if (wallStart.x == wallEnd.x) { // Vertical wall
@@ -207,7 +207,6 @@ int IsInsideWall(Position pos, Position walls[][2], int numWalls) {
     }
     return 0;
 }
-
 
 void DrawApple(Position apple) {
     drawRect(apple.x * CELL_SIZE, apple.y * CELL_SIZE, (apple.x + 1) * CELL_SIZE - 1, (apple.y + 1) * CELL_SIZE - 1, APPLE_COLOR, 1);
@@ -261,7 +260,7 @@ void MoveSnake(Snake* snake) {
     snake->positions[0].y += snake->direction.y;
 
     // Check for collisions with the wall or going out of bounds
-    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0], currentWalls, currentNumWalls)) {
+    if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         snake->hearts--;  // Decrement the number of hearts
         if (snake->hearts == 0) {
             printfu("Game over! You're out of hearts.\n");
@@ -525,9 +524,6 @@ int main() {
 
     JUNGLE_MAP:
 
-    currentWalls = jungleWalls;
-    currentNumWalls = JUNGLE_WALLS;
-
     fillScreen(mapColor);
     DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor, jungleWalls, JUNGLE_WALLS);
 
@@ -569,11 +565,6 @@ int main() {
         ReadController(&snake);
         MoveSnake(&snake);
 
-        if (IsInsideWall(snake.positions[0], jungleWalls, JUNGLE_WALLS)) {
-            // handle collision
-        }
-
-
         // Update box positions
         UpdateBoxes();
 
@@ -588,9 +579,6 @@ int main() {
     MOUNTAIN_MAP:
 
     roomStatus = 0;
-
-    currentWalls = mountainWalls;
-    currentNumWalls = MOUNTAIN_WALLS;
 
     mapColor = 0x808080;
     wallColor = 0x4E4C4D;
@@ -652,9 +640,6 @@ int main() {
 
     roomStatus = 0;
 
-    currentWalls = oceanWalls;
-    currentNumWalls = OCEAN_WALLS;
-
     mapColor = 0x174AB0;
     wallColor = 0x040D23;
 
@@ -714,9 +699,6 @@ int main() {
     DESERT_MAP:
 
     roomStatus = 0;
-
-    currentWalls = desertWalls;
-    currentNumWalls = DESERT_WALLS;
 
     mapColor = 0xC2B280;
     wallColor = 0xE1BF92;
