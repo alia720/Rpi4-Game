@@ -10,7 +10,7 @@
 #include "easyButton.h"
 #include "hardButton.h"
 #include "heart.h"
-
+#include "apple.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -423,21 +423,21 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 }
 
 // Function to draw all the apples
-void DrawApples(int cellSize) {
+void DrawApples() {
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
-        if (applePositions[i].x != -1 && applePositions[i].y != -1) { // Check if apple is not eaten
-            drawRect(applePositions[i].x * cellSize, applePositions[i].y * cellSize,
-                     (applePositions[i].x + 1) * cellSize - 1, (applePositions[i].y + 1) * cellSize - 1,
-                     APPLE_COLOR, 1);
+        if (applePositions[i].x != -1 && applePositions[i].y != -1) {
+            drawImage(apple.pixel_data, apple.width, apple.height,
+                      applePositions[i].x * CELL_SIZE, applePositions[i].y * CELL_SIZE);
         } else {
             // Clear the area where the apple was drawn
-            drawRect(applePositions[i].x * cellSize, applePositions[i].y * cellSize,
-                     (applePositions[i].x + 1) * cellSize - 1, (applePositions[i].y + 1) * cellSize - 1,
+            drawRect(applePositions[i].x * CELL_SIZE, applePositions[i].y * CELL_SIZE,
+                     (applePositions[i].x + 1) * CELL_SIZE - 1, (applePositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
 }
+
 
 
 int main() {
@@ -747,7 +747,7 @@ int main() {
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
-            DrawApples(25);
+            DrawApples();
 
 
             if (roomStatus == 1) {
@@ -1079,7 +1079,7 @@ int main() {
             CheckBoxCollision(&snake);
 
             if (roomStatus == 1) {
-                fillScreen(00000);
+                fillScreen(0x9AAF97); // Winning Screen
                 while (1) {} // Enter an infinite loop
             }      
         
