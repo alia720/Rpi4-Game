@@ -18,6 +18,8 @@
 #define GRID_COLOR 0xFFFFFF
 #define APPLE_COLOR 0xFFFF0000
 #define SNAKE_COLOR 0xFF00FF00
+#define BOX_COLOR 0xFFFFFF00
+
 
 #define CLO_REG 0x7E003004
 
@@ -44,7 +46,6 @@ Position walls[NUM_WALLS][2];
 typedef struct {
     Position positions[GRID_WIDTH * GRID_HEIGHT];
     int length;
-    Position apple;
     Position direction;
     int hearts;
 } Snake;
@@ -59,6 +60,13 @@ typedef struct {
 
 #define NUM_BOXES 3
 Box boxes[NUM_BOXES]; // Define array of moving boxes
+
+typedef struct {
+    Position position;
+} Apple;
+
+#define NUM_APPLES 5
+Position applePositions[NUM_APPLES]; // Define array to hold positions for apples
 
 
 unsigned char* background_image = startScreen.pixel_data;
@@ -139,7 +147,7 @@ void UpdateBoxes() {
         // Draw the box at its new position
         drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
                  (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
-                 APPLE_COLOR, 1);
+                 BOX_COLOR, 1);
     }
 }
 
@@ -174,11 +182,20 @@ int CheckBoxCollision(Snake* snake) {
             return 1; // Collision detected
         }
     }
+    // Check for collision with apples
+    for (int i = 0; i < NUM_APPLES; i++) {
+        if (snake->positions[0].x == applePositions[i].x && snake->positions[0].y == applePositions[i].y) {
+            snake->hearts++;  // Increment the number of hearts
+            // Remove the apple from the game by setting its position to (-1, -1)
+            applePositions[i].x = -1;
+            applePositions[i].y = -1;
+            return 1; // Collision detected
+        }
+    }
+
     return 0; // No collision
 }
 
-
-// Declare the functions before they are used
 void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColor) {
     // Draw veritcal lines
     for (int x = 0; x <= gridWidth; x++) {
@@ -210,36 +227,10 @@ int IsInsideWall(Position pos) {
     return 0;
 }
 
-
-void DrawApple(Position apple) {
-    drawRect(apple.x * CELL_SIZE, apple.y * CELL_SIZE, (apple.x + 1) * CELL_SIZE - 1, (apple.y + 1) * CELL_SIZE - 1, APPLE_COLOR, 1);
-}
-
-
 void DrawSnake(Snake snake) {
     for (int i = 0; i < snake.length; i++) {
         Position pos = snake.positions[i];
         drawRect(pos.x * CELL_SIZE, pos.y * CELL_SIZE, (pos.x + 1) * CELL_SIZE - 1, (pos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
-    }
-}
-
-
-void GenerateApple(Snake* snake) {
-    while (1) {
-        int x = my_rand() % GRID_WIDTH;
-        int y = my_rand() % GRID_HEIGHT;
-        int occupied = 0;
-        for (int i = 0; i < snake->length; i++) {
-            if (snake->positions[i].x == x && snake->positions[i].y == y) {
-                occupied = 1;
-                break;
-            }
-        }
-        if (!occupied) {
-            snake->apple.x = x;
-            snake->apple.y = y;
-            break;
-        }
     }
 }
 
@@ -429,6 +420,23 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
         printfu("5 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
+    }
+}
+
+// Function to draw all the apples
+void DrawApples(int cellSize) {
+    // Draw each apple based on its position
+    for (int i = 0; i < NUM_APPLES; i++) {
+        if (applePositions[i].x != -1 && applePositions[i].y != -1) { // Check if apple is not eaten
+            drawRect(applePositions[i].x * cellSize, applePositions[i].y * cellSize,
+                     (applePositions[i].x + 1) * cellSize - 1, (applePositions[i].y + 1) * cellSize - 1,
+                     APPLE_COLOR, 1);
+        } else {
+            // Clear the area where the apple was drawn
+            drawRect(applePositions[i].x * cellSize, applePositions[i].y * cellSize,
+                     (applePositions[i].x + 1) * cellSize - 1, (applePositions[i].y + 1) * cellSize - 1,
+                     mapColor, 1);
+        }
     }
 }
 
@@ -701,8 +709,6 @@ int main() {
         snake.direction.x = 0;
         snake.direction.y = 0;
         snake.hearts = 4;
-        //GenerateApple(&snake);
-
 
         // Initialize starting positions and directions for each box
         boxes[0].position.x = 5;
@@ -722,10 +728,19 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 5;
+        applePositions[0].y = 5;
+        applePositions[1].x = 10;
+        applePositions[1].y = 10;
+        applePositions[2].x = 15;
+        applePositions[2].y = 15;
+        applePositions[3].x = 20;
+        applePositions[3].y = 20;
+        applePositions[4].x = 25;
+        applePositions[4].y = 25;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            // DrawApple(snake.apple);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
@@ -733,6 +748,7 @@ int main() {
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
+            DrawApples(25);
 
 
             if (roomStatus == 1) {
@@ -812,7 +828,6 @@ int main() {
         snake.direction.x = 0;
         snake.direction.y = 0;
         snake.hearts = 3;
-        //GenerateApple(&snake);
 
 
         // Initialize starting positions and directions for each box
@@ -836,7 +851,6 @@ int main() {
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            // DrawApple(snake.apple);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
@@ -923,7 +937,6 @@ int main() {
         snake.direction.x = 0;
         snake.direction.y = 0;
         snake.hearts = 3;
-        //GenerateApple(&snake);
 
 
         // Initialize starting positions and directions for each box
@@ -947,7 +960,6 @@ int main() {
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            // DrawApple(snake.apple);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
@@ -1034,7 +1046,6 @@ int main() {
         snake.direction.x = 0;
         snake.direction.y = 0;
         snake.hearts = 3;
-        //GenerateApple(&snake);
 
 
         // Initialize starting positions and directions for each box
@@ -1058,7 +1069,6 @@ int main() {
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            // DrawApple(snake.apple);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
