@@ -427,10 +427,34 @@ void UpdateHearts(Snake* snake) {
     }
 }
 
+void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
+    // Capture the final timer value
+    unsigned int end_time = read_timer();
+
+    // Calculate the elapsed time in microseconds
+    unsigned int elapsed_time = end_time - start_time;
+
+    // Convert elapsed time to seconds
+    float seconds = (float)elapsed_time / 1e6;
+
+    // Print the elapsed time
+    printf("Elapsed time: %.6f seconds\n", seconds);
+
+    if (seconds >= lose_timer) {
+        // Print the message
+        printf("5 minutes have passed!\n");
+        printfu("Game over!\n");
+        fillScreen(00000);
+    }
+}
+
 
 int main() {
     // Capture the initial timer value
     unsigned int start_time = read_timer();
+
+    // 300 seconds = 5 minutes, 20 for test
+    unsigned int lose_timer = 20;
     init_framebuffer();
 
 
@@ -454,8 +478,6 @@ int main() {
 
 
     int gameStarted = 0;
-
-
     while(1)
     {
         // Read the current button states
@@ -724,12 +746,8 @@ int main() {
             ReadController(&snake);
             MoveSnake(&snake);
             UpdateHearts(&snake);
-
-            // Update box positions
             UpdateBoxes();
-
-
-            // Check collision with boxes
+            check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
 
 
@@ -839,13 +857,8 @@ int main() {
             ReadController(&snake);
             MoveSnake(&snake);
             UpdateHearts(&snake);
-
-
-            // Update box positions
+            check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
-
-
-            // Check collision with boxes
             CheckBoxCollision(&snake);
 
 
@@ -955,13 +968,8 @@ int main() {
             ReadController(&snake);
             MoveSnake(&snake);
             UpdateHearts(&snake);
-
-
-            // Update box positions
+            check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
-
-
-            // Check collision with boxes
             CheckBoxCollision(&snake);
 
 
@@ -1071,9 +1079,7 @@ int main() {
             ReadController(&snake);
             MoveSnake(&snake);
             UpdateHearts(&snake);
-
-
-            // Update box positions
+            check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
 
 
@@ -1087,18 +1093,5 @@ int main() {
             }      
         
         }
-
-        // Capture the final timer value
-        unsigned int end_time = read_timer();
-
-        // Calculate the elapsed time in microseconds
-        unsigned int elapsed_time = end_time - start_time;
-
-        // Convert elapsed time to seconds
-        float seconds = (float)elapsed_time / 1e6;
-
-        // Print the elapsed time
-        printf("Elapsed time: %.6f seconds\n", seconds);
-
-    return 0;
+        return 0;
 }
