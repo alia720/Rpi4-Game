@@ -148,7 +148,6 @@ int CheckBoxCollision(Snake* snake) {
     for (int i = 0; i < NUM_BOXES; i++) {
         if (snake->positions[0].x == boxes[i].position.x && snake->positions[0].y == boxes[i].position.y) {
             snake->hearts--;  // Decrement the number of hearts
-            UpdateHearts(&snake);
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
@@ -293,7 +292,6 @@ void MoveSnake(Snake* snake) {
     // Check for collisions with the wall or going out of bounds
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         snake->hearts--;  // Decrement the number of hearts
-        UpdateHearts(&snake);
         if (snake->hearts == 0) {
             printfu("Game over! You're out of hearts.\n");
             fillScreen(00000);
@@ -332,9 +330,6 @@ void MoveSnake(Snake* snake) {
         DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
     }
 }
-
-
-
 
 
 
@@ -399,33 +394,21 @@ void ReadController(Snake* snake) {
     }
 }
 
-void DrawHearts(int hearts) {
-    int heartSize = 32; // Assuming each heart is 32x32 pixels
-    int startX = 10; // Starting x-coordinate for drawing hearts
-    int y = 10; // Fixed y-coordinate for drawing hearts
-    int padding = 5; // Padding between hearts
-
-    // Draw hearts based on the number of hearts
-    for (int i = 0; i < hearts; i++) {
-        drawImage(heart.pixel_data, heart.width, heart.height, startX, y);
-        startX += heartSize + padding;
-    }
-}
-
-void UpdateHearts(Snake* snake) {
+void UpdateHearts(int hearts) {
     int heartSize = 32; // Assuming each heart is 32x32 pixels
     int startX = 10; // Starting x-coordinate for drawing hearts
     int y = 10; // Fixed y-coordinate for drawing hearts
     int padding = 5; // Padding between hearts
 
     // Clear the area where hearts are drawn
-    drawRect(startX, y, startX + (heartSize + padding) * snake->hearts, y + heartSize, mapColor, 1);
+    drawRect(startX, y, startX + (heartSize + padding) * hearts, y + heartSize, mapColor, 1);
 
     // Draw hearts based on the number of hearts
-    for (int i = 0; i < snake->hearts; i++) {
+    for (int i = 0; i < hearts; i++) {
         drawImage(heart.pixel_data, heart.width, heart.height, startX + (heartSize + padding) * i, y);
     }
 }
+
 
 void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
     // Capture the final timer value
@@ -745,7 +728,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawHearts(snake.hearts);
+            UpdateHearts(snake.hearts);
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
@@ -856,7 +839,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawHearts(snake.hearts);
+            UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
@@ -967,7 +950,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawHearts(snake.hearts);
+            UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
@@ -1078,7 +1061,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawHearts(snake.hearts);
+            UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
 
