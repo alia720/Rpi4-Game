@@ -8,7 +8,7 @@ Discarded input sections
  .comment       0x0000000000000000       0x26 build/main.o
  .note.GNU-stack
                 0x0000000000000000        0x0 build/main.o
- .eh_frame      0x0000000000000000      0x1a0 build/main.o
+ .eh_frame      0x0000000000000000      0x1d8 build/main.o
  .comment       0x0000000000000000       0x26 build/mbox.o
  .note.GNU-stack
                 0x0000000000000000        0x0 build/mbox.o
@@ -42,7 +42,7 @@ LOAD build/ssp.o
 LOAD build/uart.o
                 0x0000000000080000                . = 0x80000
 
-.text           0x0000000000080000     0x3f00
+.text           0x0000000000080000     0x4290
  *(.text.boot)
  .text.boot     0x0000000000080000       0x50 build/start.o
                 0x0000000000080000                _start
@@ -54,133 +54,136 @@ LOAD build/uart.o
                 0x00000000000803b0                fillScreen
                 0x0000000000080434                drawRect
                 0x0000000000080524                drawImage
- .text          0x0000000000080624     0x324c build/main.o
-                0x0000000000080624                my_rand
-                0x0000000000080668                memcpy
-                0x00000000000806cc                UpdateBoxes
-                0x0000000000080c88                CheckBoxCollision
-                0x0000000000080e68                DrawGrid
-                0x0000000000080f58                IsInsideWall
-                0x0000000000081044                DrawApple
-                0x00000000000810a0                DrawSnake
-                0x0000000000081138                GenerateApple
-                0x0000000000081230                DrawWall
-                0x00000000000814f0                MoveSnake
-                0x0000000000081838                ReadController
-                0x0000000000081a54                main
- .text          0x0000000000083870       0xac build/mbox.o
-                0x0000000000083870                mbox_call
- .text          0x000000000008391c      0x2bc build/snes_driver.o
-                0x000000000008391c                printfu
-                0x000000000008393c                Init_GPIO
-                0x0000000000083a38                Write_Latch
-                0x0000000000083a8c                Write_Clock
-                0x0000000000083ae0                Read_Data
-                0x0000000000083af8                Wait
-                0x0000000000083b48                Read_SNES
- .text          0x0000000000083bd8       0x1c build/ssp.o
-                0x0000000000083bd8                __stack_chk_fail
- .text          0x0000000000083bf4      0x30c build/uart.o
-                0x0000000000083bf4                spin_for_cycles
-                0x0000000000083c28                uart_init
-                0x0000000000083d94                uart_send
-                0x0000000000083dd4                uart_getc
-                0x0000000000083e24                uart_puts
-                0x0000000000083e80                uart_hex
+ .text          0x0000000000080624     0x35dc build/main.o
+                0x0000000000080624                read_timer
+                0x0000000000080634                my_rand
+                0x0000000000080678                memcpy
+                0x00000000000806dc                UpdateBoxes
+                0x0000000000080c98                CheckBoxCollision
+                0x0000000000080f3c                DrawGrid
+                0x000000000008102c                IsInsideWall
+                0x0000000000081118                DrawSnake
+                0x00000000000811b0                DrawWall
+                0x0000000000081470                MoveSnake
+                0x00000000000817b8                ReadController
+                0x00000000000819d4                UpdateHearts
+                0x0000000000081ad0                check_elapsed_time
+                0x0000000000081b58                DrawApples
+                0x0000000000081cdc                main
+ .text          0x0000000000083c00       0xac build/mbox.o
+                0x0000000000083c00                mbox_call
+ .text          0x0000000000083cac      0x2bc build/snes_driver.o
+                0x0000000000083cac                printfu
+                0x0000000000083ccc                Init_GPIO
+                0x0000000000083dc8                Write_Latch
+                0x0000000000083e1c                Write_Clock
+                0x0000000000083e70                Read_Data
+                0x0000000000083e88                Wait
+                0x0000000000083ed8                Read_SNES
+ .text          0x0000000000083f68       0x1c build/ssp.o
+                0x0000000000083f68                __stack_chk_fail
+ .text          0x0000000000083f84      0x30c build/uart.o
+                0x0000000000083f84                spin_for_cycles
+                0x0000000000083fb8                uart_init
+                0x0000000000084124                uart_send
+                0x0000000000084164                uart_getc
+                0x00000000000841b4                uart_puts
+                0x0000000000084210                uart_hex
 
-.iplt           0x0000000000083f00        0x0
- .iplt          0x0000000000083f00        0x0 build/start.o
+.iplt           0x0000000000084290        0x0
+ .iplt          0x0000000000084290        0x0 build/start.o
 
-.rodata         0x0000000000083f00   0x38c9ca
+.rodata         0x0000000000084290   0x38ea12
  *(.rodata .rodata.* .gnu.linkonce.r*)
- .rodata        0x0000000000083f00   0x38c9a8 build/main.o
- .rodata        0x00000000004108a8       0x22 build/ssp.o
+ .rodata        0x0000000000084290   0x38e9f0 build/main.o
+ .rodata        0x0000000000412c80       0x22 build/ssp.o
                 [!provide]                        PROVIDE (_data = .)
 
-.rela.dyn       0x00000000004108d0        0x0
- .rela.iplt     0x00000000004108d0        0x0 build/start.o
+.rela.dyn       0x0000000000412ca8        0x0
+ .rela.iplt     0x0000000000412ca8        0x0 build/start.o
  .rela.text.boot
-                0x00000000004108d0        0x0 build/start.o
- .rela.got      0x00000000004108d0        0x0 build/start.o
+                0x0000000000412ca8        0x0 build/start.o
+ .rela.got      0x0000000000412ca8        0x0 build/start.o
 
-.data           0x00000000004108d0       0x18
+.data           0x0000000000412ca8       0x18
  *(.data .data.* .gnu.linkonce.d*)
- .data          0x00000000004108d0        0x0 build/start.o
- .data          0x00000000004108d0        0x0 build/framebuffer.o
- .data          0x00000000004108d0        0xc build/main.o
-                0x00000000004108d0                wallColor
-                0x00000000004108d4                mapColor
-                0x00000000004108d8                seed
- *fill*         0x00000000004108dc        0x4 
+ .data          0x0000000000412ca8        0x0 build/start.o
+ .data          0x0000000000412ca8        0x0 build/framebuffer.o
+ .data          0x0000000000412ca8        0xc build/main.o
+                0x0000000000412ca8                wallColor
+                0x0000000000412cac                mapColor
+                0x0000000000412cb0                seed
+ *fill*         0x0000000000412cb4        0x4 
  .data.rel.local
-                0x00000000004108e0        0x8 build/main.o
-                0x00000000004108e0                background_image
- .data          0x00000000004108e8        0x0 build/mbox.o
- .data          0x00000000004108e8        0x0 build/snes_driver.o
- .data          0x00000000004108e8        0x0 build/ssp.o
- .data          0x00000000004108e8        0x0 build/uart.o
+                0x0000000000412cb8        0x8 build/main.o
+                0x0000000000412cb8                background_image
+ .data          0x0000000000412cc0        0x0 build/mbox.o
+ .data          0x0000000000412cc0        0x0 build/snes_driver.o
+ .data          0x0000000000412cc0        0x0 build/ssp.o
+ .data          0x0000000000412cc0        0x0 build/uart.o
 
-.igot.plt       0x00000000004108e8        0x0
- .igot.plt      0x00000000004108e8        0x0 build/start.o
+.igot.plt       0x0000000000412cc0        0x0
+ .igot.plt      0x0000000000412cc0        0x0 build/start.o
 
-.got            0x00000000004108e8       0x20
- .got           0x00000000004108e8       0x20 build/start.o
-                0x00000000004108e8                _GLOBAL_OFFSET_TABLE_
+.got            0x0000000000412cc0       0x20
+ .got           0x0000000000412cc0       0x20 build/start.o
+                0x0000000000412cc0                _GLOBAL_OFFSET_TABLE_
 
-.got.plt        0x0000000000410908       0x18
- .got.plt       0x0000000000410908       0x18 build/start.o
+.got.plt        0x0000000000412ce0       0x18
+ .got.plt       0x0000000000412ce0       0x18 build/start.o
 
-.bss            0x0000000000410920      0x570
-                0x0000000000410920                . = ALIGN (0x10)
-                0x0000000000410920                __bss_start = .
+.bss            0x0000000000412d00      0x590
+                0x0000000000412d00                . = ALIGN (0x10)
+                0x0000000000412d00                __bss_start = .
  *(.bss .bss.*)
- .bss           0x0000000000410920        0x0 build/start.o
- .bss           0x0000000000410920       0x18 build/framebuffer.o
-                0x0000000000410920                width
-                0x0000000000410924                height
-                0x0000000000410928                pitch
-                0x0000000000410930                framebuffer
- .bss           0x0000000000410938      0x43c build/main.o
-                0x0000000000410938                roomStatus
-                0x0000000000410940                walls
-                0x0000000000410d40                boxes
-                0x0000000000410d70                selectedButton
- *fill*         0x0000000000410d74        0xc 
- .bss           0x0000000000410d80       0x90 build/mbox.o
-                0x0000000000410d80                mbox
- .bss           0x0000000000410e10       0x80 build/snes_driver.o
-                0x0000000000410e10                buttons
-                0x0000000000410e50                previousButton
- .bss           0x0000000000410e90        0x0 build/ssp.o
- .bss           0x0000000000410e90        0x0 build/uart.o
+ .bss           0x0000000000412d00        0x0 build/start.o
+ .bss           0x0000000000412d00       0x18 build/framebuffer.o
+                0x0000000000412d00                width
+                0x0000000000412d04                height
+                0x0000000000412d08                pitch
+                0x0000000000412d10                framebuffer
+ .bss           0x0000000000412d18      0x464 build/main.o
+                0x0000000000412d18                roomStatus
+                0x0000000000412d20                walls
+                0x0000000000413120                boxes
+                0x0000000000413150                applePositions
+                0x0000000000413178                selectedButton
+ *fill*         0x000000000041317c        0x4 
+ .bss           0x0000000000413180       0x90 build/mbox.o
+                0x0000000000413180                mbox
+ .bss           0x0000000000413210       0x80 build/snes_driver.o
+                0x0000000000413210                buttons
+                0x0000000000413250                previousButton
+ .bss           0x0000000000413290        0x0 build/ssp.o
+ .bss           0x0000000000413290        0x0 build/uart.o
  *(COMMON)
-                0x0000000000410e90                __bss_end = .
-                0x0000000000410e90                _end = .
+                0x0000000000413290                __bss_end = .
+                0x0000000000413290                _end = .
 
 /DISCARD/
  *(.comment)
  *(.gnu*)
  *(.note*)
  *(.eh_frame*)
-                0x00000000000000ae                __bss_size = ((__bss_end - __bss_start) >> 0x3)
+                0x00000000000000b2                __bss_size = ((__bss_end - __bss_start) >> 0x3)
 OUTPUT(kernel8.elf elf64-littleaarch64)
 LOAD linker stubs
 
-.debug_info     0x0000000000000000     0x151d
+.debug_info     0x0000000000000000     0x16ea
  .debug_info    0x0000000000000000      0x347 build/framebuffer.o
- .debug_info    0x0000000000000347      0xc5c build/main.o
- .debug_info    0x0000000000000fa3       0xba build/mbox.o
- .debug_info    0x000000000000105d      0x2af build/snes_driver.o
- .debug_info    0x000000000000130c       0x68 build/ssp.o
- .debug_info    0x0000000000001374      0x1a9 build/uart.o
+ .debug_info    0x0000000000000347      0xe29 build/main.o
+ .debug_info    0x0000000000001170       0xba build/mbox.o
+ .debug_info    0x000000000000122a      0x2af build/snes_driver.o
+ .debug_info    0x00000000000014d9       0x68 build/ssp.o
+ .debug_info    0x0000000000001541      0x1a9 build/uart.o
 
-.debug_abbrev   0x0000000000000000      0x767
+.debug_abbrev   0x0000000000000000      0x782
  .debug_abbrev  0x0000000000000000      0x132 build/framebuffer.o
- .debug_abbrev  0x0000000000000132      0x2db build/main.o
- .debug_abbrev  0x000000000000040d       0x98 build/mbox.o
- .debug_abbrev  0x00000000000004a5      0x13c build/snes_driver.o
- .debug_abbrev  0x00000000000005e1       0x60 build/ssp.o
- .debug_abbrev  0x0000000000000641      0x126 build/uart.o
+ .debug_abbrev  0x0000000000000132      0x2f6 build/main.o
+ .debug_abbrev  0x0000000000000428       0x98 build/mbox.o
+ .debug_abbrev  0x00000000000004c0      0x13c build/snes_driver.o
+ .debug_abbrev  0x00000000000005fc       0x60 build/ssp.o
+ .debug_abbrev  0x000000000000065c      0x126 build/uart.o
 
 .debug_aranges  0x0000000000000000      0x120
  .debug_aranges
@@ -196,44 +199,44 @@ LOAD linker stubs
  .debug_aranges
                 0x00000000000000f0       0x30 build/uart.o
 
-.debug_line     0x0000000000000000     0x12f5
+.debug_line     0x0000000000000000     0x13ad
  .debug_line    0x0000000000000000      0x1b9 build/framebuffer.o
- .debug_line    0x00000000000001b9      0xdb1 build/main.o
- .debug_line    0x0000000000000f6a       0x93 build/mbox.o
- .debug_line    0x0000000000000ffd      0x137 build/snes_driver.o
- .debug_line    0x0000000000001134       0x58 build/ssp.o
- .debug_line    0x000000000000118c      0x169 build/uart.o
+ .debug_line    0x00000000000001b9      0xe69 build/main.o
+ .debug_line    0x0000000000001022       0x93 build/mbox.o
+ .debug_line    0x00000000000010b5      0x137 build/snes_driver.o
+ .debug_line    0x00000000000011ec       0x58 build/ssp.o
+ .debug_line    0x0000000000001244      0x169 build/uart.o
 
-.debug_str      0x0000000000000000      0x457
+.debug_str      0x0000000000000000      0x4ca
  .debug_str     0x0000000000000000      0x118 build/framebuffer.o
                                         0x149 (size before relaxing)
- .debug_str     0x0000000000000118      0x290 build/main.o
-                                        0x395 (size before relaxing)
- .debug_str     0x00000000000003a8       0xb8 build/mbox.o
- .debug_str     0x00000000000003a8       0x67 build/snes_driver.o
+ .debug_str     0x0000000000000118      0x303 build/main.o
+                                        0x41d (size before relaxing)
+ .debug_str     0x000000000000041b       0xb8 build/mbox.o
+ .debug_str     0x000000000000041b       0x67 build/snes_driver.o
                                         0x140 (size before relaxing)
- .debug_str     0x000000000000040f       0x11 build/ssp.o
+ .debug_str     0x0000000000000482       0x11 build/ssp.o
                                          0x9c (size before relaxing)
- .debug_str     0x0000000000000420       0x37 build/uart.o
+ .debug_str     0x0000000000000493       0x37 build/uart.o
                                          0xfe (size before relaxing)
 
 .debug_line_str
-                0x0000000000000000      0x148
+                0x0000000000000000      0x158
  .debug_line_str
                 0x0000000000000000       0x55 build/framebuffer.o
                                          0xa3 (size before relaxing)
  .debug_line_str
-                0x0000000000000055       0xae build/main.o
-                                        0x127 (size before relaxing)
+                0x0000000000000055       0xbe build/main.o
+                                        0x137 (size before relaxing)
  .debug_line_str
-                0x0000000000000103        0xe build/mbox.o
+                0x0000000000000113        0xe build/mbox.o
                                          0x87 (size before relaxing)
  .debug_line_str
-                0x0000000000000111       0x1c build/snes_driver.o
+                0x0000000000000121       0x1c build/snes_driver.o
                                          0xa3 (size before relaxing)
  .debug_line_str
-                0x000000000000012d        0xd build/ssp.o
+                0x000000000000013d        0xd build/ssp.o
                                          0x8b (size before relaxing)
  .debug_line_str
-                0x000000000000013a        0xe build/uart.o
+                0x000000000000014a        0xe build/uart.o
                                          0x8e (size before relaxing)

@@ -392,7 +392,7 @@ void UpdateHearts(int hearts) {
     int totalWidth = (heartSize + padding) * hearts * 4;
 
     // Clear the area where hearts are drawn
-    drawRect(startX, y, startX + totalWidth + padding, y + heartSize, mapColor, 1);
+    drawRect(startX, y, startX + totalWidth + padding, y + heartSize, wallColor, 1);
 
     // Draw hearts based on the number of hearts
     for (int i = 0; i < hearts; i++) {
@@ -728,12 +728,12 @@ int main() {
         boxes[2].direction.y = -1;
 
         applePositions[0].x = 5;
-        applePositions[0].y = 5;
-        applePositions[1].x = 10;
-        applePositions[1].y = 10;
-        applePositions[2].x = 15;
-        applePositions[2].y = 15;
-        applePositions[3].x = 20;
+        applePositions[0].y = 3;
+        applePositions[1].x = 4;
+        applePositions[1].y = 12;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 8;
         applePositions[3].y = 20;
         applePositions[4].x = 25;
         applePositions[4].y = 25;
