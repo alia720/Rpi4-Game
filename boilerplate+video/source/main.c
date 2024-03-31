@@ -19,6 +19,7 @@
 #define APPLE_COLOR 0xFFFF0000
 #define SNAKE_COLOR 0xFF00FF00
 
+#define CLO_REG 0x7E003004
 
 unsigned int wallColor = 0x013220;
 
@@ -68,6 +69,10 @@ unsigned int seed = 12345; // Choose a seed value
 
 int selectedButton = 0;
 
+// Function to read the system timer value
+unsigned int read_timer() {
+    return *((volatile unsigned int*)CLO_REG);
+}
 
 unsigned int my_rand() {
     seed = seed * 1103515245 + 12345;
@@ -424,6 +429,8 @@ void UpdateHearts(Snake* snake) {
 
 
 int main() {
+    // Capture the initial timer value
+    unsigned int start_time = read_timer();
     init_framebuffer();
 
 
@@ -1081,6 +1088,17 @@ int main() {
         
         }
 
+        // Capture the final timer value
+        unsigned int end_time = read_timer();
+
+        // Calculate the elapsed time in microseconds
+        unsigned int elapsed_time = end_time - start_time;
+
+        // Convert elapsed time to seconds
+        float seconds = (float)elapsed_time / 1e6;
+
+        // Print the elapsed time
+        printf("Elapsed time: %.6f seconds\n", seconds);
 
     return 0;
 }
