@@ -745,7 +745,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            UpdateHearts(&snake);
+            DrawHearts(snake.hearts);
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
@@ -856,7 +856,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            UpdateHearts(&snake);
+            DrawHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
@@ -967,7 +967,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            UpdateHearts(&snake);
+            DrawHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
@@ -1078,14 +1078,12 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            UpdateHearts(&snake);
+            DrawHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
 
-
             // Check collision with boxes
             CheckBoxCollision(&snake);
-
 
             if (roomStatus == 1) {
                 fillScreen(00000);
