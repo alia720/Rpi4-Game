@@ -396,12 +396,13 @@ void ReadController(Snake* snake) {
 
 void UpdateHearts(int hearts) {
     int heartSize = 32; // Assuming each heart is 32x32 pixels
-    int startX = 10; // Starting x-coordinate for drawing hearts
-    int y = 10; // Fixed y-coordinate for drawing hearts
+    int startX = 0; // Starting x-coordinate for drawing hearts
+    int y = 0; // Fixed y-coordinate for drawing hearts
     int padding = 5; // Padding between hearts
+    int totalWidth = (heartSize + padding) * hearts * 4;
 
     // Clear the area where hearts are drawn
-    drawRect(startX, y, startX + (heartSize + padding) * hearts, y + heartSize, mapColor, 1);
+    drawRect(startX, y, startX + totalWidth + padding, y + heartSize, mapColor, 1);
 
     // Draw hearts based on the number of hearts
     for (int i = 0; i < hearts; i++) {
@@ -699,7 +700,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
         //GenerateApple(&snake);
 
 
