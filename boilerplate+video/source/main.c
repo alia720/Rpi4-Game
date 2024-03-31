@@ -438,11 +438,11 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
     float seconds = (float)elapsed_time / 1e6;
 
     // Print the elapsed time
-    printf("Elapsed time: %.6f seconds\n", seconds);
+    //printf("Elapsed time: %.6f seconds\n", seconds);
 
     if (seconds >= lose_timer) {
         // Print the message
-        printf("5 minutes have passed!\n");
+        printfu("5 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
     }
