@@ -780,11 +780,11 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            DrawApples();
             UpdateHearts(snake.hearts);
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
-            DrawApples();
 
 
             if (roomStatus == 1) {
@@ -863,7 +863,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -900,6 +900,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            DrawApples();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
@@ -962,17 +963,6 @@ int main() {
         walls[12][0].x = 37; walls[12][0].y = 10;
         walls[12][1].x = 37; walls[12][1].y = 16;
 
-        applePositions[0].x = 15;
-        applePositions[0].y = 5;
-        applePositions[1].x = 14;
-        applePositions[1].y = 10;
-        applePositions[2].x = 29;
-        applePositions[2].y = 5;
-        applePositions[3].x = 7;
-        applePositions[3].y = 29;
-        applePositions[4].x = 27;
-        applePositions[4].y = 30;
-
         fillScreen(mapColor);
         DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
@@ -990,7 +980,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1011,12 +1001,23 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 15;
+        applePositions[0].y = 5;
+        applePositions[1].x = 14;
+        applePositions[1].y = 10;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 7;
+        applePositions[3].y = 29;
+        applePositions[4].x = 27;
+        applePositions[4].y = 30;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            DrawApples();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
@@ -1079,17 +1080,6 @@ int main() {
         walls[12][0].x = 37; walls[12][0].y = 16;
         walls[12][1].x = 37; walls[12][1].y = 22;
 
-        applePositions[0].x = 15;
-        applePositions[0].y = 5;
-        applePositions[1].x = 14;
-        applePositions[1].y = 10;
-        applePositions[2].x = 29;
-        applePositions[2].y = 5;
-        applePositions[3].x = 7;
-        applePositions[3].y = 29;
-        applePositions[4].x = 27;
-        applePositions[4].y = 30;
-
         fillScreen(mapColor);
         DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
 
@@ -1107,7 +1097,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1128,12 +1118,23 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 10;
+        applePositions[0].y = 4;
+        applePositions[1].x = 4;
+        applePositions[1].y = 10;
+        applePositions[2].x = 22;
+        applePositions[2].y = 10;
+        applePositions[3].x = 7;
+        applePositions[3].y = 29;
+        applePositions[4].x = 26;
+        applePositions[4].y = 30;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            DrawApples();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
