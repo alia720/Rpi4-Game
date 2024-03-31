@@ -25,6 +25,8 @@
 
 unsigned int wallColor = 0x013220;
 
+int isPaused = 0;
+int menuSelection = 0; 
 
 unsigned int mapColor = 0x2E5E33;
 
@@ -67,6 +69,14 @@ typedef struct {
 #define NUM_APPLES 5
 Position applePositions[NUM_APPLES]; // Define array to hold positions for apples
 
+// Define a struct for the new object
+typedef struct {
+    Position position;
+    unsigned int color;
+} Object;
+
+#define NUM_OBJECTS 7 // Define the number of objects
+Position objectPositions[NUM_OBJECTS]; // Declare an array to hold the objects
 
 unsigned char* background_image = startScreen.pixel_data;
 
@@ -188,6 +198,16 @@ int CheckBoxCollision(Snake* snake) {
             // Remove the apple from the game by setting its position to (-1, -1)
             applePositions[i].x = -1;
             applePositions[i].y = -1;
+            return 1; // Collision detected
+        }
+    }
+
+    // Check for collision with apples
+    for (int i = 0; i < NUM_OBJECTS; i++) {
+        if (snake->positions[0].x == objectPositions[i].x && snake->positions[0].y == objectPositions[i].y) {
+            // Remove the apple from the game by setting its position to (-1, -1)
+            objectPositions[i].x = -1;
+            objectPositions[i].y = -1;
             return 1; // Collision detected
         }
     }
@@ -339,22 +359,43 @@ void ReadController(Snake* snake) {
         {
             switch(i)
             {
+                case(3):
+                    if (buttons[i]) {
+                        isPaused = !isPaused; // Toggle the menu state
+                        if (isPaused) {
+                            printfu("Game menu opened\n");
+                        } else {
+                            printfu("Game menu closed\n");
+                        }
+                        buttonPressed = 1;
+                    }
+                    break;
                 case(4):
                     if (buttons[i])
                     {
-                        snake->direction.x = 0;
-                        snake->direction.y = -1;
-                        printfu("Up is being pressed!\n");
-                        buttonPressed = 1;
+                        if (isPaused){
+                            menuSelection = 0; // Restart Game
+                            printfu("Restart Game selected\n");
+                        } else {
+                            snake->direction.x = 0;
+                            snake->direction.y = -1;
+                            printfu("Up is being pressed!\n");
+                            buttonPressed = 1;
+                        }
                     }
                     break;
                 case(5):
                     if (buttons[i])
                     {
-                        snake->direction.x = 0;
-                        snake->direction.y = 1;
-                        printfu("Down is being pressed!\n");
-                        buttonPressed = 1;
+                        if (isPaused) {
+                            menuSelection = 1; // Quit
+                            printfu("Quit selected\n");
+                        } else {
+                            snake->direction.x = 0;
+                            snake->direction.y = 1;
+                            printfu("Down is being pressed!\n");
+                            buttonPressed = 1;
+                        }
                     }
                     break;
                 case(6):
@@ -372,6 +413,22 @@ void ReadController(Snake* snake) {
                         snake->direction.x = 1;
                         snake->direction.y = 0;
                         printfu("Right is being pressed!\n");                        
+                        buttonPressed = 1;
+                    }
+                    break;
+
+                case(8): // A button
+                    if (buttons[i]) {
+                        if (isPaused) {
+                            if (menuSelection == 0) { // Restart Game
+                                // Reset the game state here
+                                printfu("Game restarted\n");
+                            } else if (menuSelection == 1) { // Quit
+                                // Go back to the main menu or quit the game
+                                printfu("Quitting to main menu\n");
+                            }
+                            isPaused = 0; // Close the menu
+                        }
                         buttonPressed = 1;
                     }
                     break;
@@ -441,6 +498,26 @@ void DrawApples() {
                      mapColor, 1);
         }
     }
+
+        int colorIndex = my_rand() % 3;
+        unsigned int colorR;
+        switch(colorIndex) {
+            case 0:
+                colorR = 0xFFFF0000; // Red
+                break;
+            case 1:
+                colorR = 0xFF00FF00; // Green
+                break;
+            case 2:
+                colorR = 0xFF0000FF; // Blue
+                break;
+        }
+
+    for (int i = 0; i < NUM_OBJECTS; i++) {
+        drawRect(objectPositions[i].x * CELL_SIZE, objectPositions[i].y * CELL_SIZE,
+                 (objectPositions[i].x + 1) * CELL_SIZE - 1, (objectPositions[i].y + 1) * CELL_SIZE - 1,
+                 colorR, 1);
+    }
 }
 
 // Global variable to store the player's total score
@@ -458,6 +535,15 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
     return score;
 }
 
+// Function to initialize objects
+void InitObjects() {
+    for (int i = 0; i < NUM_OBJECTS; i++) {
+        // Generate random positions for the objects
+        objectPositions[i].x = my_rand() % (GRID_WIDTH - 2) + 1;
+        objectPositions[i].y = my_rand() % (GRID_HEIGHT - 2) + 1;
+    }
+}
+
 
 int main() {
     // Capture the initial timer value
@@ -465,6 +551,7 @@ int main() {
 
     // 300 seconds = 5 minutes, 20 for test
     unsigned int lose_timer = 20;
+
     init_framebuffer();
 
 
@@ -472,7 +559,10 @@ int main() {
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
     drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
-
+    int pauseRectWidth = 300;
+    int pauseRectHeight = 100;
+    int pauseRectX = (GRID_WIDTH * CELL_SIZE - pauseRectWidth) / 2;
+    int pauseRectY = (GRID_HEIGHT * CELL_SIZE - pauseRectHeight) / 2;
 
     // Initialize GPIO Pins
     Init_GPIO(SNES_LATCH, 1);
@@ -758,20 +848,27 @@ int main() {
         applePositions[4].y = 25;
 
         while (1) {
-            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            DrawSnake(snake);
-            ReadController(&snake);
-            MoveSnake(&snake);
-            UpdateHearts(snake.hearts);
-            UpdateBoxes();
-            check_elapsed_time(start_time, lose_timer);
-            CheckBoxCollision(&snake);
-            DrawApples();
+
+            if (!isPaused) {
+                drawRect(pauseRectX, pauseRectY, pauseRectX + pauseRectWidth, pauseRectY + pauseRectHeight, mapColor, 1);
+                DrawApples();
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+                DrawSnake(snake);
+                ReadController(&snake);
+                MoveSnake(&snake);
+                UpdateHearts(snake.hearts);
+                UpdateBoxes();
+                check_elapsed_time(start_time, lose_timer);
+                CheckBoxCollision(&snake);
 
 
-            if (roomStatus == 1) {
-                goto MOUNTAIN_MAP;
-            }      
+                if (roomStatus == 1) {
+                    goto MOUNTAIN_MAP;
+                }
+            else {
+                ReadController(&snake);
+                drawRect(pauseRectX, pauseRectY, pauseRectX + pauseRectWidth, pauseRectY + pauseRectHeight, 0xFFFF0000, 1); // Red pause rectangle
+            }
         }
 
 
@@ -845,7 +942,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -866,8 +963,19 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 17;
+        applePositions[0].y = 5;
+        applePositions[1].x = 14;
+        applePositions[1].y = 12;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 9;
+        applePositions[3].y = 21;
+        applePositions[4].x = 30;
+        applePositions[4].y = 29;
 
         while (1) {
+            DrawApples();
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
@@ -954,7 +1062,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -975,8 +1083,19 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 15;
+        applePositions[0].y = 5;
+        applePositions[1].x = 14;
+        applePositions[1].y = 10;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 7;
+        applePositions[3].y = 29;
+        applePositions[4].x = 27;
+        applePositions[4].y = 30;
 
         while (1) {
+            DrawApples();
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
@@ -1063,7 +1182,7 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 3;
+        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1084,8 +1203,19 @@ int main() {
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
+        applePositions[0].x = 15;
+        applePositions[0].y = 5;
+        applePositions[1].x = 14;
+        applePositions[1].y = 10;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 7;
+        applePositions[3].y = 29;
+        applePositions[4].x = 27;
+        applePositions[4].y = 30;
 
         while (1) {
+            DrawApples();
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
