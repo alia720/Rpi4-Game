@@ -728,13 +728,13 @@ int main() {
         boxes[2].direction.y = -1;
 
         applePositions[0].x = 5;
-        applePositions[0].y = 5;
-        applePositions[1].x = 10;
-        applePositions[1].y = 10;
-        applePositions[2].x = 15;
-        applePositions[2].y = 15;
-        applePositions[3].x = 20;
-        applePositions[3].y = 20;
+        applePositions[0].y = 3;
+        applePositions[1].x = 4;
+        applePositions[1].y = 12;
+        applePositions[2].x = 29;
+        applePositions[2].y = 5;
+        applePositions[3].x = 8;
+        applePositions[3].y = 26;
         applePositions[4].x = 25;
         applePositions[4].y = 25;
 
