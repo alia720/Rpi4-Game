@@ -9,6 +9,7 @@
 #include "snes_driver.h"
 #include "easyButton.h"
 #include "hardButton.h"
+#include "heart.h"
 
 
 #define GRID_WIDTH 32
@@ -142,6 +143,7 @@ int CheckBoxCollision(Snake* snake) {
     for (int i = 0; i < NUM_BOXES; i++) {
         if (snake->positions[0].x == boxes[i].position.x && snake->positions[0].y == boxes[i].position.y) {
             snake->hearts--;  // Decrement the number of hearts
+            UpdateHearts(&snake);
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
@@ -286,6 +288,7 @@ void MoveSnake(Snake* snake) {
     // Check for collisions with the wall or going out of bounds
     if (snake->positions[0].x == 0 || snake->positions[0].x == GRID_WIDTH - 1 || snake->positions[0].y == 0 || snake->positions[0].y == GRID_HEIGHT - 1 || IsInsideWall(snake->positions[0])) {
         snake->hearts--;  // Decrement the number of hearts
+        UpdateHearts(&snake);
         if (snake->hearts == 0) {
             printfu("Game over! You're out of hearts.\n");
             fillScreen(00000);
@@ -391,9 +394,33 @@ void ReadController(Snake* snake) {
     }
 }
 
+void DrawHearts(int hearts) {
+    int heartSize = 32; // Assuming each heart is 32x32 pixels
+    int startX = 10; // Starting x-coordinate for drawing hearts
+    int y = 10; // Fixed y-coordinate for drawing hearts
+    int padding = 5; // Padding between hearts
 
+    // Draw hearts based on the number of hearts
+    for (int i = 0; i < hearts; i++) {
+        drawImage(heart.pixel_data, heart.width, heart.height, startX, y);
+        startX += heartSize + padding;
+    }
+}
 
+void UpdateHearts(Snake* snake) {
+    int heartSize = 32; // Assuming each heart is 32x32 pixels
+    int startX = 10; // Starting x-coordinate for drawing hearts
+    int y = 10; // Fixed y-coordinate for drawing hearts
+    int padding = 5; // Padding between hearts
 
+    // Clear the area where hearts are drawn
+    drawRect(startX, y, startX + (heartSize + padding) * snake->hearts, y + heartSize, mapColor, 1);
+
+    // Draw hearts based on the number of hearts
+    for (int i = 0; i < snake->hearts; i++) {
+        drawImage(heart.pixel_data, heart.width, heart.height, startX + (heartSize + padding) * i, y);
+    }
+}
 
 
 int main() {
@@ -689,7 +716,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-
+            UpdateHearts(&snake);
 
             // Update box positions
             UpdateBoxes();
@@ -804,6 +831,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            UpdateHearts(&snake);
 
 
             // Update box positions
@@ -919,6 +947,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            UpdateHearts(&snake);
 
 
             // Update box positions
@@ -1034,6 +1063,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
+            UpdateHearts(&snake);
 
 
             // Update box positions
@@ -1054,5 +1084,3 @@ int main() {
 
     return 0;
 }
-
-
