@@ -13,6 +13,12 @@
 #include "apple.h"
 #include "rope.h"
 #include "monkey.h"
+#include "water_exit.h"
+#include "tree.h"
+#include "rock.h"
+#include "beach_exit.h"
+#include "eagle.h"
+#include "home_exit.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -27,10 +33,6 @@
 
 unsigned int wallColor = 0x013220;
 
-// Global variable to store the player's total score
-int total_score = 0;
-int bonus_score = 0; // If player picks up object this can be added to, to add extra points
-
 unsigned int mapColor = 0x2E5E33;
 
 
@@ -38,6 +40,9 @@ unsigned int mapColor = 0x2E5E33;
 #define EXIT_CELL_X 30  // teleport location bottom right corner
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
+int exitStatus = 0;
+int total_score = 0; // Global variable to store the player's total score
+int bonus_score = 0; // If player picks up object this can be added to, to add extra points
 
 typedef struct {
     int x;
@@ -155,11 +160,11 @@ void UpdateBoxes() {
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
-
-        // Draw the box at its new position
-        drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
-                 (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
-                 BOX_COLOR, 1);
+        if (exitStatus == 0){
+            // Drawing monkey for enemy
+            drawImage(monkey.pixel_data, monkey.width, monkey.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
     }
 }
 
@@ -230,8 +235,17 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 
-    drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    if (exitStatus == 0){
+        drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 1){
+        drawImage(water_exit.pixel_data, water_exit.width, water_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 2){
+        drawImage(beach_exit.pixel_data, beach_exit.width, beach_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 3){
+        drawImage(home_exit.pixel_data, home_exit.width, home_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    }
 }
+
 
 
 // Add a new function to check if a position is inside any of the walls
@@ -787,6 +801,21 @@ int main() {
         applePositions[4].x = 25;
         applePositions[4].y = 25;
 
+        monkPositions[0].x = 15;
+        monkPositions[0].y = 5;
+        monkPositions[1].x = 3;
+        monkPositions[1].y = 10;
+        monkPositions[2].x = 8;
+        monkPositions[2].y = 29;
+        monkPositions[3].x = 7;
+        monkPositions[3].y = 28;
+        monkPositions[4].x = 8;
+        monkPositions[4].y = 29;
+        monkPositions[5].x = 17;
+        monkPositions[5].y = 29;
+        monkPositions[6].x = 8;
+        monkPositions[6].y = 27;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
@@ -809,7 +838,7 @@ int main() {
 
 
         roomStatus = 0;
-
+        exitStatus = 1;
 
         mapColor = 0x808080;
         wallColor = 0x4E4C4D;
@@ -907,21 +936,6 @@ int main() {
         applePositions[4].x = 30;
         applePositions[4].y = 29;
 
-        monkPositions[0].x = 15;
-        monkPositions[0].y = 5;
-        monkPositions[1].x = 3;
-        monkPositions[1].y = 10;
-        monkPositions[2].x = 8;
-        monkPositions[2].y = 29;
-        monkPositions[3].x = 7;
-        monkPositions[3].y = 28;
-        monkPositions[4].x = 8;
-        monkPositions[4].y = 29;
-        monkPositions[5].x = 17;
-        monkPositions[5].y = 29;
-        monkPositions[6].x = 8;
-        monkPositions[6].y = 27;
-
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
@@ -943,9 +957,8 @@ int main() {
 
     OCEAN_MAP:
 
-
         roomStatus = 0;
-
+        exitStatus = 2;
 
         mapColor = 0x174AB0;
         wallColor = 0x040D23;
@@ -1062,7 +1075,7 @@ int main() {
 
 
         roomStatus = 0;
-
+        exitStatus = 3;
 
         mapColor = 0xC2B280;
         wallColor = 0xE1BF92;
