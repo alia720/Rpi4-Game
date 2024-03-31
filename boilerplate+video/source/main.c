@@ -205,6 +205,11 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
     for (int y = 0; y <= gridHeight; y++) {
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
+
+    // Fill the exit cell with purple color
+    drawRect(EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE,
+             (EXIT_CELL_X + 1) * CELL_SIZE - 1, (EXIT_CELL_Y + 1) * CELL_SIZE - 1,
+             0xFF8000FF, 1);
 }
 
 
@@ -402,7 +407,7 @@ void UpdateHearts(int hearts) {
 
 
 void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
-    // Capture the final timer value
+    // Capture the current timer value
     unsigned int end_time = read_timer();
 
     // Calculate the elapsed time in microseconds
@@ -438,6 +443,20 @@ void DrawApples() {
     }
 }
 
+// Global variable to store the player's total score
+int total_score = 0;
+int bonus_score = 0; // If player picks up object this can be added to, to add extra points
+
+// Function to calculate score based on time taken and optional additional score
+int calculate_score(unsigned int start_time, unsigned int end_time, int additional_score) {
+    unsigned int elapsed_time = end_time - start_time;
+    int score = 1000 - (elapsed_time / 10); // MAX_SCORE - (elapsed_time / TIME_SCALE_FACTOR)
+    score += additional_score;
+    if (score > 1000) {
+        score = 1000;
+    }
+    return score;
+}
 
 
 int main() {
@@ -1080,6 +1099,10 @@ int main() {
 
             if (roomStatus == 1) {
                 fillScreen(0x9AAF97); // Winning Screen
+                check_elapsed_time(start_time, lose_timer);
+                unsigned int final_time = read_timer();
+                int level_score = calculate_score(start_time, final_time, bonus_score); // Add 0 or pass additional score
+                printfu("Game Complete! You have finished the game!\n");
                 while (1) {} // Enter an infinite loop
             }      
         
