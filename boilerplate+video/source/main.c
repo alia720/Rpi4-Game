@@ -11,6 +11,7 @@
 #include "hardButton.h"
 #include "heart.h"
 #include "apple.h"
+#include "rope.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -228,10 +229,7 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 
-    // Fill the exit cell with purple color
-    drawRect(EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE,
-             (EXIT_CELL_X + 1) * CELL_SIZE - 1, (EXIT_CELL_Y + 1) * CELL_SIZE - 1,
-             0xFF8000FF, 1);
+    drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
 }
 
 
