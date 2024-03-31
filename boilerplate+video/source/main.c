@@ -28,6 +28,10 @@ unsigned int wallColor = 0x013220;
 int isPaused = 0;
 int menuSelection = 0; 
 
+// Global variable to store the player's total score
+int total_score = 0;
+int bonus_score = 0; // If player picks up object this can be added to, to add extra points
+
 unsigned int mapColor = 0x2E5E33;
 
 
@@ -227,10 +231,10 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 
-    // Fill the exit cell with purple color
-    drawRect(EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE,
-             (EXIT_CELL_X + 1) * CELL_SIZE - 1, (EXIT_CELL_Y + 1) * CELL_SIZE - 1,
-             0xFF8000FF, 1);
+    // // Fill the exit cell with purple color
+    // drawRect(EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE,
+    //          (EXIT_CELL_X + 1) * CELL_SIZE - 1, (EXIT_CELL_Y + 1) * CELL_SIZE - 1,
+    //          0xFF8000FF, 1);
 }
 
 
@@ -363,40 +367,40 @@ void ReadController(Snake* snake) {
                 case(3):
                     if (buttons[i]) {
                         isPaused = !isPaused; // Toggle the menu state
-                        if (isPaused) {
-                            printfu("Game menu opened\n");
-                        } else {
-                            printfu("Game menu closed\n");
-                        }
+                        // if (isPaused) {
+                        //     printfu("Game menu opened\n");
+                        // } else {
+                        //     printfu("Game menu closed\n");
+                        // }
                         buttonPressed = 1;
                     }
                     break;
                 case(4):
                     if (buttons[i])
                     {
-                        if (isPaused){
-                            menuSelection = 0; // Restart Game
-                            printfu("Restart Game selected\n");
-                        } else {
-                            snake->direction.x = 0;
-                            snake->direction.y = -1;
-                            printfu("Up is being pressed!\n");
-                            buttonPressed = 1;
-                        }
+                        // if (isPaused){
+                        //     menuSelection = 0; // Restart Game
+                        //     printfu("Restart Game selected\n");
+                        // } else {
+                        //     snake->direction.x = 0;
+                        //     snake->direction.y = -1;
+                        //     printfu("Up is being pressed!\n");
+                        //     buttonPressed = 1;
+                        // }
                     }
                     break;
                 case(5):
                     if (buttons[i])
                     {
-                        if (isPaused) {
-                            menuSelection = 1; // Quit
-                            printfu("Quit selected\n");
-                        } else {
-                            snake->direction.x = 0;
-                            snake->direction.y = 1;
-                            printfu("Down is being pressed!\n");
-                            buttonPressed = 1;
-                        }
+                        // if (isPaused) {
+                        //     menuSelection = 1; // Quit
+                        //     printfu("Quit selected\n");
+                        // } else {
+                        //     snake->direction.x = 0;
+                        //     snake->direction.y = 1;
+                        //     printfu("Down is being pressed!\n");
+                        //     buttonPressed = 1;
+                        // }
                     }
                     break;
                 case(6):
@@ -420,16 +424,16 @@ void ReadController(Snake* snake) {
 
                 case(8): // A button
                     if (buttons[i]) {
-                        if (isPaused) {
-                            if (menuSelection == 0) { // Restart Game
-                                // Reset the game state here
-                                printfu("Game restarted\n");
-                            } else if (menuSelection == 1) { // Quit
-                                // Go back to the main menu or quit the game
-                                printfu("Quitting to main menu\n");
-                            }
-                            isPaused = 0; // Close the menu
-                        }
+                        // if (isPaused) {
+                        //     if (menuSelection == 0) { // Restart Game
+                        //         // Reset the game state here
+                        //         printfu("Game restarted\n");
+                        //     } else if (menuSelection == 1) { // Quit
+                        //         // Go back to the main menu or quit the game
+                        //         printfu("Quitting to main menu\n");
+                        //     }
+                        //     isPaused = 0; // Close the menu
+                        // }
                         buttonPressed = 1;
                     }
                     break;
@@ -521,10 +525,6 @@ void DrawApples() {
     }
 }
 
-// Global variable to store the player's total score
-int total_score = 0;
-int bonus_score = 0; // If player picks up object this can be added to, to add extra points
-
 // Function to calculate score based on time taken and optional additional score
 int calculate_score(unsigned int start_time, unsigned int end_time, int additional_score) {
     unsigned int elapsed_time = end_time - start_time;
@@ -558,8 +558,8 @@ int main() {
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
-    drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
-    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
+    drawImage(startButton.pixel_data, startButton.width, startButton.height, 384, 450);
+    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 650);
     int pauseRectWidth = 300;
     int pauseRectHeight = 100;
     int pauseRectX = (GRID_WIDTH * CELL_SIZE - pauseRectWidth) / 2;
@@ -594,13 +594,13 @@ int main() {
                 // Handle the button press
                 switch(i)
                 {
-                    case(7):
+                    case(5):
                         if (buttons[i]) {
                             selectedButton = 1;
                             printfu("Choose quit\n");
                         }
                         break;
-                    case(6):
+                    case(4):
                         if (buttons[i]) {
                             selectedButton = 0;
                             printfu("Choose start\n");
@@ -612,8 +612,8 @@ int main() {
                             {
                                 printfu("Game is starting!\n");
                                 gameStarted = 1; // Set gameStarted to 1 when the start button is pressed
-                                drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 100, 600);
-                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 668, 600);
+                                drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 384, 450);
+                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 384, 650);
                             }
                             else
                             {
@@ -636,26 +636,26 @@ int main() {
         {
             if(selectedButton == 0)
             {
-                drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xFF0000, 0); // Red color
-                drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0); // Red color
+                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xF68633, 0);
             }
             else
             {
-                drawRect(100, 600, 100 + startButton.width, 600 + startButton.height, 0xF68633, 0); // Red color
-                drawRect(668, 600, 668 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xF68633, 0); // Red color
+                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xFF0000, 0);
             }
         }
         else // If the game has started, draw the easy and hard buttons
         {
             if(selectedButton == 0)
             {
-                drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xFF0000, 0); // Red color
-                drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
+                drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
+                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
             }
             else
             {
-                drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xF68633, 0); // Red color
-                drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
+                drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
+                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
             }
         }
 
@@ -677,13 +677,13 @@ int main() {
                         // Handle the button press
                         switch(i)
                         {
-                            case(7):
+                            case(5):
                                 if (buttons[i]) {
                                     selectedButton = 1;
                                     printfu("Choose hard\n");
                                 }
                                 break;
-                            case(6):
+                            case(4):
                                 if (buttons[i]) {
                                     selectedButton = 0;
                                     printfu("Choose easy\n");
@@ -714,13 +714,13 @@ int main() {
                 // Update the screen based on the selected button
                 if(selectedButton == 0)
                 {
-                    drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xFF0000, 0); // Red color
-                    drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
+                    drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
+                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
                 }
                 else
                 {
-                    drawRect(100, 600, 100 + easyButton.width, 600 + easyButton.height, 0xF68633, 0); // Red color
-                    drawRect(668, 600, 668 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
+                    drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
+                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
                 }
             }
         }
@@ -863,7 +863,7 @@ int main() {
                 CheckBoxCollision(&snake);
 
 
-                if (roomStatus == 1) {
+                if (roomStatus == 1 && !isPaused) {
                     goto MOUNTAIN_MAP;
                 }
             else {
@@ -987,7 +987,7 @@ int main() {
             CheckBoxCollision(&snake);
 
 
-            if (roomStatus == 1) {
+            if (roomStatus == 1 && !isPaused) {
                 goto OCEAN_MAP;
             }      
         
@@ -1107,7 +1107,7 @@ int main() {
             CheckBoxCollision(&snake);
 
 
-            if (roomStatus == 1) {
+            if (roomStatus == 1 && !isPaused) {
                 goto DESERT_MAP;
             }      
         
@@ -1228,7 +1228,7 @@ int main() {
             // Check collision with boxes
             CheckBoxCollision(&snake);
 
-            if (roomStatus == 1) {
+            if (roomStatus == 1 && !isPaused) {
                 fillScreen(0x9AAF97); // Winning Screen
                 check_elapsed_time(start_time, lose_timer);
                 unsigned int final_time = read_timer();
@@ -1239,4 +1239,5 @@ int main() {
         
         }
         return 0;
+    }
 }
