@@ -12,6 +12,7 @@
 #include "heart.h"
 #include "apple.h"
 #include "rope.h"
+#include "monkey.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -77,8 +78,8 @@ typedef struct {
     unsigned int color;
 } Object;
 
-#define NUM_OBJECTS 7 // Define the number of objects
-Position objectPositions[NUM_OBJECTS]; // Declare an array to hold the objects
+#define MONK_OBJECTS 7 // Define the number of objects
+Position monkPositions[MONK_OBJECTS]; // Declare an array to hold the objects
 
 unsigned char* background_image = startScreen.pixel_data;
 
@@ -205,12 +206,12 @@ int CheckBoxCollision(Snake* snake) {
     }
 
     // Check for collision with objects
-    for (int i = 0; i < NUM_OBJECTS; i++) {
-        if (snake->positions[0].x == objectPositions[i].x && snake->positions[0].y == objectPositions[i].y) {
+    for (int i = 0; i < MONK_OBJECTS; i++) {
+        if (snake->positions[0].x == monkPositions[i].x && snake->positions[0].y == monkPositions[i].y) {
             bonus_score += 50;
             // Remove the object from the game by setting its position to (-1, -1)
-            objectPositions[i].x = -1;
-            objectPositions[i].y = -1;
+            monkPositions[i].x = -1;
+            monkPositions[i].y = -1;
             return 1; // Collision detected
         }
     }
@@ -458,6 +459,19 @@ void DrawApples() {
             // Clear the area where the apple was drawn
             drawRect(applePositions[i].x * CELL_SIZE, applePositions[i].y * CELL_SIZE,
                      (applePositions[i].x + 1) * CELL_SIZE - 1, (applePositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+
+        // Draw each object based on its position
+    for (int i = 0; i < MONK_OBJECTS; i++) {
+        if (monkPositions[i].x != -1 && monkPositions[i].y != -1) {
+            drawImage(monkey.pixel_data, monkey.width, monkey.height,
+                      monkPositions[i].x * CELL_SIZE, monkPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the object was drawn
+            drawRect(monkPositions[i].x * CELL_SIZE, monkPositions[i].y * CELL_SIZE,
+                     (monkPositions[i].x + 1) * CELL_SIZE - 1, (monkPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
@@ -892,6 +906,21 @@ int main() {
         applePositions[3].y = 21;
         applePositions[4].x = 30;
         applePositions[4].y = 29;
+
+        monkPositions[0].x = 15;
+        monkPositions[0].y = 5;
+        monkPositions[1].x = 3;
+        monkPositions[1].y = 10;
+        monkPositions[2].x = 8;
+        monkPositions[2].y = 29;
+        monkPositions[3].x = 7;
+        monkPositions[3].y = 28;
+        monkPositions[4].x = 8;
+        monkPositions[4].y = 29;
+        monkPositions[5].x = 17;
+        monkPositions[5].y = 29;
+        monkPositions[6].x = 8;
+        monkPositions[6].y = 27;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
