@@ -202,10 +202,11 @@ int CheckBoxCollision(Snake* snake) {
         }
     }
 
-    // Check for collision with apples
+    // Check for collision with objects
     for (int i = 0; i < NUM_OBJECTS; i++) {
         if (snake->positions[0].x == objectPositions[i].x && snake->positions[0].y == objectPositions[i].y) {
-            // Remove the apple from the game by setting its position to (-1, -1)
+            bonus_score += 50;
+            // Remove the object from the game by setting its position to (-1, -1)
             objectPositions[i].x = -1;
             objectPositions[i].y = -1;
             return 1; // Collision detected
