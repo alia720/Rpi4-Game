@@ -46,6 +46,7 @@ int roomStatus = 0;
 int exitStatus = 0;
 int total_score = 0; // Global variable to store the player's total score
 int bonus_score = 0; // If player picks up object this can be added to, to add extra points
+int paused = 0;
 
 typedef struct {
     int x;
@@ -466,6 +467,14 @@ void ReadController(Snake* snake) {
         {
             switch(i)
             {
+                case(3):
+                    if (buttons[i])
+                    {
+                        paused = 1;
+                        printfu("Start is being pressed!\n");
+                        buttonPressed = 1;
+                    }
+                    break;
                 case(4):
                     if (buttons[i])
                     {
@@ -953,24 +962,34 @@ int main() {
         wormPositions[4].y = 25;
 
         while (1) {
-            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            DrawSnake(snake);
-            ReadController(&snake);
-            MoveSnake(&snake);
-            DrawObj();
-            UpdateHearts(snake.hearts);
-            UpdateBoxes();
-            check_elapsed_time(start_time, lose_timer);
-            CheckBoxCollision(&snake);
 
-            unsigned int elapsed_time  = read_timer();
-            if (elapsed_time >= start_time + 30 * 1000000){
-                DrawApple();
+            if (paused == 0){
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+                DrawSnake(snake);
+                ReadController(&snake);
+                MoveSnake(&snake);
+                DrawObj();
+                UpdateHearts(snake.hearts);
+                UpdateBoxes();
+                check_elapsed_time(start_time, lose_timer);
+                CheckBoxCollision(&snake);
+
+                unsigned int elapsed_time  = read_timer();
+                if (elapsed_time >= start_time + 30 * 1000000){
+                    DrawApple();
+                }
+
+                if (roomStatus == 1) {
+                    goto MOUNTAIN_MAP;
+                }      
+
+            } else {
+
+                while (1)
+                {
+                    drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0);
+                }                
             }
-
-            if (roomStatus == 1) {
-                goto MOUNTAIN_MAP;
-            }      
         }
 
 
