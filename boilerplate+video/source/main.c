@@ -514,8 +514,8 @@ int main() {
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
-    drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
-    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
+    drawImage(startButton.pixel_data, startButton.width, startButton.height, 384, 450);
+    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
 
     // Initialize GPIO Pins
@@ -566,7 +566,7 @@ int main() {
                                 printfu("Game is starting!\n");
                                 gameStarted = 1; // Set gameStarted to 1 when the start button is pressed
                                 drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 384, 450);
-                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 384, 650);
+                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 384, 600);
                             }
                             else
                             {
@@ -590,12 +590,12 @@ int main() {
             if(selectedButton == 0)
             {
                 drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0); // Red color
-                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xF68633, 0);
+                drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
             }
             else
             {
                 drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xF68633, 0); // Red color
-                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xFF0000, 0);
+                drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
             }
         }
         else // If the game has started, draw the easy and hard buttons
@@ -603,12 +603,12 @@ int main() {
             if(selectedButton == 0)
             {
                 drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
-                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
+                drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
             }
             else
             {
                 drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
-                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
+                drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
             }
         }
 
@@ -668,12 +668,12 @@ int main() {
                 if(selectedButton == 0)
                 {
                     drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
-                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
+                    drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
                 }
                 else
                 {
                     drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
-                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
+                    drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
                 }
             }
         }
