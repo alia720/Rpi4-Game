@@ -203,8 +203,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -258,8 +258,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -294,8 +294,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -422,8 +422,8 @@ void MoveSnake(Snake* snake) {
         } else {
             printfu("You lost a heart.");
             // Reset the snake's position to the middle of the grid
-            snake->positions[0].x = GRID_WIDTH / 2;
-            snake->positions[0].y = GRID_HEIGHT / 2;
+            snake->positions[0].x = 1;
+            snake->positions[0].y = 1;
             snake->length = 1;  // Reset the snake's length
 
 
@@ -566,8 +566,8 @@ void ReadPauseController(){
                         else
                         {
                             fillScreen(00000);
-                            printfu("Game is ending!\n");
-                            while (1){}
+                            printfu("Going to main menu!\n");
+                            main();
                         }
                     }
             }
@@ -1043,20 +1043,22 @@ int main() {
             {
 
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
-                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 350);
-                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 500);
+                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 352);
+                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 512);
                 while (paused == 1)
                 {
                     ReadPauseController();
+                    
+
                     if(selectedButton == 0)
                     {
-                        drawRect(384, 350, 384 + restartButton.width, 350 + restartButton.height, 0xFF0000, 0); // Red color
-                        drawRect(384, 500, 384 + quitButton.width, 500 + quitButton.height, 0xF68633, 0);
+                        drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xF68633, 0);
                     }
                     else
                     {
-                        drawRect(384, 350, 384 + restartButton.width, 350 + restartButton.height, 0xF68633, 0); // Red color
-                        drawRect(384, 500, 384 + quitButton.width, 500 + quitButton.height, 0xFF0000, 0);
+                        drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xFF0000, 0);
                     }
                 }                
             }
