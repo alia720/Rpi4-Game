@@ -169,7 +169,7 @@ void UpdateBoxes() {
         }
 
         else if (exitStatus == 1){
-            drawImage(monkey.pixel_data, monkey.width, monkey.height,
+            drawImage(eagle.pixel_data, eagle.width, eagle.height,
                     boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
         }
         
