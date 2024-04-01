@@ -541,7 +541,7 @@ void ReadPauseController(){
                         selectedButton = 1;
                         printfu("Start Pressed!\n");
                         fillScreen(mapColor);
-                        paused = 1;
+                        paused = 0;
                     }
                     break;
                 case(5):
@@ -561,7 +561,7 @@ void ReadPauseController(){
                         if (selectedButton == 0)
                         {
                             printfu("Game is Starting!\n");
-                            paused = 1;
+                            paused = 0;
                         }
                         else
                         {
@@ -687,7 +687,6 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
     }
     return score;
 }
-
 
 int main() {
     init_framebuffer();
@@ -1037,10 +1036,10 @@ int main() {
 
             } else {
 
+                drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
@@ -1193,11 +1192,10 @@ int main() {
                 }      
 
             } else {
-
+                drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
@@ -1346,11 +1344,10 @@ int main() {
                 }      
 
             } else {
-
+                drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
@@ -1511,12 +1508,13 @@ int main() {
                     while (1) {} // Enter an infinite loop
                 }      
             } else {
+                drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+                    
                     if(selectedButton == 0)
                     {
                         drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
