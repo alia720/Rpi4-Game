@@ -555,9 +555,7 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
     }
 }
 
-// Function to draw all the apples
-void DrawObj() {
-
+void DrawApple(){
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
         if (applePositions[i].x != -1 && applePositions[i].y != -1) {
@@ -570,6 +568,10 @@ void DrawObj() {
                      mapColor, 1);
         }
     }
+}
+
+// Function to draw all the apples
+void DrawObj() {
 
     // Draw each worm based on its position
     for (int i = 0; i < NUM_WORMS; i++) {
@@ -957,6 +959,13 @@ int main() {
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
+
+            //spawn apples after 30sec
+            unsigned int currentTime = read_timer();
+            unsigned int elapsedTime = start_time - currentTime;
+            if (elapsedTime >= 30 * 1000000) { // 30 seconds in microseconds
+                DrawApple();
+            }
 
 
             if (roomStatus == 1) {
@@ -1351,7 +1360,7 @@ int main() {
                 fillScreen(0x9AAF97); // Winning Screen
                 check_elapsed_time(start_time, lose_timer);
                 unsigned int final_time = read_timer();
-                int level_score = calculate_score(start_time, final_time, bonus_score); // Add 0 or pass additional score
+                int level_score = calculate_score(start_time, final_time, bonus_score);
                 printfu("Game Complete! You have finished the game!\n");
                 while (1) {} // Enter an infinite loop
             }      
