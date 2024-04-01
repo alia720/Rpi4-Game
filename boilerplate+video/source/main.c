@@ -691,6 +691,20 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
 int main() {
     init_framebuffer();
 
+    // Set a color for the text (ARGB format)
+    unsigned int color = 0xFFFFFFFF; // White color
+
+    // Set a position for the text
+    int x = 900;
+    int y = 10;
+
+    // Set the text attribute
+    unsigned char attr = 0x0F; // This value might need to be adjusted depending on your implementation
+
+    // The string to be drawn
+    char *s = "Hello, world!";
+
+
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
@@ -868,7 +882,7 @@ int main() {
         unsigned int start_time = read_timer();
         // 300 seconds = 5 minutes, 20 for test
         unsigned int lose_timer = 300;
-        
+
         walls[0][0].x = 1; walls[0][0].y = 2;
         walls[0][1].x = 1; walls[0][1].y = 8;
 
@@ -1017,6 +1031,7 @@ int main() {
             if (paused == 0) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
+                drawString(x, y, s, attr);
                 ReadController(&snake);
                 MoveSnake(&snake);
                 DrawObj();
