@@ -567,7 +567,7 @@ void ReadPauseController(){
                         {
                             fillScreen(00000);
                             printfu("Game is ending!\n");
-                            return 0;
+                            while (1){}
                         }
                     }
             }
