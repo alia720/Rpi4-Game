@@ -538,9 +538,9 @@ void ReadPauseController(){
             {
                 case(3):
                     if (buttons[i]) {
-                        selectedButton = 1;
-                        printfu("Start Pressed!\n");
+                        printfu("Game is resuming!\n");
                         fillScreen(mapColor);
+                        DrawWall(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, wallColor);
                         paused = 0;
                     }
                     break;
@@ -553,14 +553,14 @@ void ReadPauseController(){
                 case(4):
                     if (buttons[i]) {
                         selectedButton = 0;
-                        printfu("Choose start\n");
+                        printfu("Choose restart\n");
                     }
                     break;
                 case(8):
                     if (buttons[i]) {
                         if (selectedButton == 0)
                         {
-                            printfu("Game is Starting!\n");
+                            printfu("Game is restarting!\n");
                             paused = 2;
                         }
                         else
@@ -1014,7 +1014,7 @@ int main() {
 
         while (1) {
 
-            if (paused == 0){
+            if (paused == 0) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
                 ReadController(&snake);
@@ -1033,28 +1033,30 @@ int main() {
                 if (roomStatus == 1) {
                     goto MOUNTAIN_MAP;
                 }      
-            else if (paused == 2){
-                paused = 0;
+
+            } 
+            else if (paused == 2)
+            {
                 goto JUNGLE_MAP;
             }
-            } else {
+            else 
+            {
 
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 350);
+                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 500);
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
-                    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
-
                     if(selectedButton == 0)
                     {
-                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
-                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                        drawRect(384, 350, 384 + restartButton.width, 350 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 500, 384 + quitButton.width, 500 + quitButton.height, 0xF68633, 0);
                     }
                     else
                     {
-                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xF68633, 0); // Red color
-                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                        drawRect(384, 350, 384 + restartButton.width, 350 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 500, 384 + quitButton.width, 500 + quitButton.height, 0xFF0000, 0);
                     }
                 }                
             }
@@ -1193,10 +1195,7 @@ int main() {
                 if (roomStatus == 1) {
                     goto OCEAN_MAP;
                 }      
-            else if (paused == 2){
-                paused = 0;
-                goto JUNGLE_MAP;
-            }
+
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1348,10 +1347,7 @@ int main() {
                 if (roomStatus == 1) {
                     goto DESERT_MAP;
                 }      
-            else if (paused == 2){
-                paused = 0;
-                goto JUNGLE_MAP;
-            }
+
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1516,11 +1512,6 @@ int main() {
                     printfu("Game Complete! You have finished the game!\n");
                     while (1) {} // Enter an infinite loop
                 }      
-
-            else if (paused == 2){
-                paused = 0;
-                goto JUNGLE_MAP;
-            }
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1528,7 +1519,7 @@ int main() {
                     ReadPauseController();
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
-
+                    
                     if(selectedButton == 0)
                     {
                         drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
@@ -1543,3 +1534,4 @@ int main() {
         }
         return 0;
     }
+}
