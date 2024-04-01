@@ -561,7 +561,7 @@ void ReadPauseController(){
                         if (selectedButton == 0)
                         {
                             printfu("Game is Starting!\n");
-                            paused = 0;
+                            paused = 2;
                         }
                         else
                         {
@@ -1033,7 +1033,10 @@ int main() {
                 if (roomStatus == 1) {
                     goto MOUNTAIN_MAP;
                 }      
-
+            else if (paused == 2){
+                paused = 0;
+                goto JUNGLE_MAP;
+            }
             } else {
 
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
@@ -1190,7 +1193,10 @@ int main() {
                 if (roomStatus == 1) {
                     goto OCEAN_MAP;
                 }      
-
+            else if (paused == 2){
+                paused = 0;
+                goto JUNGLE_MAP;
+            }
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1342,7 +1348,10 @@ int main() {
                 if (roomStatus == 1) {
                     goto DESERT_MAP;
                 }      
-
+            else if (paused == 2){
+                paused = 0;
+                goto JUNGLE_MAP;
+            }
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1507,6 +1516,11 @@ int main() {
                     printfu("Game Complete! You have finished the game!\n");
                     while (1) {} // Enter an infinite loop
                 }      
+
+            else if (paused == 2){
+                paused = 0;
+                goto JUNGLE_MAP;
+            }
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
                 while (paused == 1)
@@ -1514,7 +1528,7 @@ int main() {
                     ReadPauseController();
                     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
-                    
+
                     if(selectedButton == 0)
                     {
                         drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
