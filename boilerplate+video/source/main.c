@@ -203,8 +203,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -258,8 +258,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -294,8 +294,8 @@ int CheckBoxCollision(Snake* snake) {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
-                snake->positions[0].x = GRID_WIDTH / 2;
-                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->positions[0].x = 1;
+                snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
 
 
@@ -422,8 +422,8 @@ void MoveSnake(Snake* snake) {
         } else {
             printfu("You lost a heart.");
             // Reset the snake's position to the middle of the grid
-            snake->positions[0].x = GRID_WIDTH / 2;
-            snake->positions[0].y = GRID_HEIGHT / 2;
+            snake->positions[0].x = 1;
+            snake->positions[0].y = 1;
             snake->length = 1;  // Reset the snake's length
 
 
