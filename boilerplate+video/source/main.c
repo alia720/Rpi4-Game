@@ -22,6 +22,7 @@
 #include "worm.h"
 #include "shark.h"
 #include "tumbleweed.h"
+#include "cactus.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -78,6 +79,9 @@ Position applePositions[NUM_APPLES];
 
 #define NUM_WORMS 5
 Position wormPositions[NUM_WORMS];
+
+#define NUM_CAC 2
+Position cacPositions[NUM_CAC];
 
 #define MONK_OBJECTS 7 // Define the number of objects
 Position monkPositions[MONK_OBJECTS]; // Declare an array to hold the objects
@@ -234,6 +238,42 @@ int CheckBoxCollision(Snake* snake) {
             bonus_score += 50;
             wormPositions[i].x = -1;
             wormPositions[i].y = -1;
+            return 1; // Collision detected
+        }
+    }
+
+    // Check for collision with objects
+    for (int i = 0; i < NUM_CAC; i++) {
+        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y) {
+            bonus_score -= 100;
+            snake->hearts--;  // Decrement the number of hearts
+            // Remove the object from the game by setting its position to (-1, -1)
+            cacPositions[i].x = -1;
+            cacPositions[i].y = -1;
+            if (snake->hearts == 0) {
+                printfu("Game over! You're out of hearts.\n");
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            } else {
+                printfu("You lost a heart.");
+                bonus_score -= 50;
+                // Reset the snake's position to the middle of the grid
+                snake->positions[0].x = GRID_WIDTH / 2;
+                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->length = 1;  // Reset the snake's length
+
+
+                // Redraw the snake's head
+                Position headPos = snake->positions[0];
+                drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+
+                // Clear the snake's tail
+                Position lastPos = snake->positions[snake->length - 1];
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            }
             return 1; // Collision detected
         }
     }
@@ -516,7 +556,7 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 }
 
 // Function to draw all the apples
-void DrawApples() {
+void DrawObj() {
 
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
@@ -531,7 +571,7 @@ void DrawApples() {
         }
     }
 
-        // Draw each worm based on its position
+    // Draw each worm based on its position
     for (int i = 0; i < NUM_WORMS; i++) {
         if (wormPositions[i].x != -1 && wormPositions[i].y != -1) {
             drawImage(worm.pixel_data, worm.width, worm.height,
@@ -544,7 +584,7 @@ void DrawApples() {
         }
     }
 
-        // Draw each object based on its position
+    // Draw each object based on its position
     for (int i = 0; i < MONK_OBJECTS; i++) {
         if (monkPositions[i].x != -1 && monkPositions[i].y != -1) {
             drawImage(monkey.pixel_data, monkey.width, monkey.height,
@@ -553,6 +593,19 @@ void DrawApples() {
             // Clear the area where the object was drawn
             drawRect(monkPositions[i].x * CELL_SIZE, monkPositions[i].y * CELL_SIZE,
                      (monkPositions[i].x + 1) * CELL_SIZE - 1, (monkPositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+
+    // Draw each object based on its position
+    for (int i = 0; i < NUM_CAC; i++) {
+        if (cacPositions[i].x != -1 && cacPositions[i].y != -1) {
+            drawImage(cactus.pixel_data, cactus.width, cactus.height,
+                      cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the object was drawn
+            drawRect(cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE,
+                     (cacPositions[i].x + 1) * CELL_SIZE - 1, (cacPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
@@ -899,7 +952,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
@@ -1028,7 +1081,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
@@ -1154,7 +1207,7 @@ int main() {
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
@@ -1276,12 +1329,17 @@ int main() {
         wormPositions[4].x = 25;
         wormPositions[4].y = 27;
 
+        cacPositions[0].x = 26;
+        cacPositions[0].y = 26;
+        cacPositions[1].x = 12;
+        cacPositions[1].y = 5;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
