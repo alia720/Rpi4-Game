@@ -128,8 +128,8 @@ void UpdateBoxes() {
         // Clear the previous position of the box
         Position lastPos = boxes[i].position;
         drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
-                 (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
-                 mapColor, 1);
+                (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
+                mapColor, 1);
 
 
         // Update the box's position
@@ -555,6 +555,7 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 }
 
 void DrawApple(){
+    wait(30);
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
         if (applePositions[i].x != -1 && applePositions[i].y != -1) {
@@ -960,14 +961,7 @@ int main() {
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
-
-            //spawn apples after 30sec
-            unsigned int currentTime = read_timer();
-            unsigned int elapsedTime = currentTime - start_time;
-            if (elapsedTime >= 30 * 1000000) { // 30 seconds in microseconds
-                DrawApple();
-            }
-
+            DrawApple();
 
             if (roomStatus == 1) {
                 goto MOUNTAIN_MAP;
