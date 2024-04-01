@@ -551,6 +551,8 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
         printfu("5 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
+        while (1){} //infinite loop to end game
+        
     }
 }
 
@@ -805,7 +807,7 @@ int main() {
         // Capture the initial timer value
         unsigned int start_time = read_timer();
         // 300 seconds = 5 minutes, 20 for test
-        unsigned int lose_timer = 20;
+        unsigned int lose_timer = 300;
         
         walls[0][0].x = 1; walls[0][0].y = 2;
         walls[0][1].x = 1; walls[0][1].y = 8;
@@ -1094,6 +1096,10 @@ int main() {
             UpdateBoxes();
             CheckBoxCollision(&snake);
 
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto OCEAN_MAP;
@@ -1220,6 +1226,10 @@ int main() {
             UpdateBoxes();
             CheckBoxCollision(&snake);
 
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto DESERT_MAP;
@@ -1351,6 +1361,11 @@ int main() {
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
+
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             // Check collision with boxes
             CheckBoxCollision(&snake);
