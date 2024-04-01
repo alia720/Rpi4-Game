@@ -15,7 +15,6 @@
 #include "monkey.h"
 #include "water_exit.h"
 #include "tree.h"
-#include "rock.h"
 #include "beach_exit.h"
 #include "eagle.h"
 #include "home_exit.h"
@@ -598,8 +597,10 @@ void DrawObj() {
                      mapColor, 1);
         }
     }
+}
 
-    // Draw each object based on its position
+void DrawCac(){
+        // Draw each object based on its position
     for (int i = 0; i < NUM_CAC; i++) {
         if (cacPositions[i].x != -1 && cacPositions[i].y != -1) {
             drawImage(cactus.pixel_data, cactus.width, cactus.height,
@@ -962,7 +963,7 @@ int main() {
 
             //spawn apples after 30sec
             unsigned int currentTime = read_timer();
-            unsigned int elapsedTime = start_time - currentTime;
+            unsigned int elapsedTime = currentTime - start_time;
             if (elapsedTime >= 30 * 1000000) { // 30 seconds in microseconds
                 DrawApple();
             }
@@ -1349,6 +1350,7 @@ int main() {
             ReadController(&snake);
             MoveSnake(&snake);
             DrawObj();
+            DrawCac();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
