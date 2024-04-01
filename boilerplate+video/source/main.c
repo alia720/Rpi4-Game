@@ -20,6 +20,8 @@
 #include "eagle.h"
 #include "home_exit.h"
 #include "worm.h"
+#include "shark.h"
+#include "tumbleweed.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -172,6 +174,14 @@ void UpdateBoxes() {
             drawImage(eagle.pixel_data, eagle.width, eagle.height,
                     boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
         }
+        else if (exitStatus == 2){
+            drawImage(shark.pixel_data, shark.width, shark.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
+        else if (exitStatus == 3){
+            drawImage(tumbleweed.pixel_data, tumbleweed.width, tumbleweed.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
         
     }
 }
@@ -215,6 +225,15 @@ int CheckBoxCollision(Snake* snake) {
             // Remove the apple from the game by setting its position to (-1, -1)
             applePositions[i].x = -1;
             applePositions[i].y = -1;
+            return 1; // Collision detected
+        }
+    }
+
+        for (int i = 0; i < NUM_WORMS; i++) {
+        if (snake->positions[0].x == wormPositions[i].x && snake->positions[0].y == wormPositions[i].y) {
+            bonus_score += 50;
+            wormPositions[i].x = -1;
+            wormPositions[i].y = -1;
             return 1; // Collision detected
         }
     }
@@ -508,6 +527,19 @@ void DrawApples() {
             // Clear the area where the apple was drawn
             drawRect(applePositions[i].x * CELL_SIZE, applePositions[i].y * CELL_SIZE,
                      (applePositions[i].x + 1) * CELL_SIZE - 1, (applePositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+
+        // Draw each worm based on its position
+    for (int i = 0; i < NUM_WORMS; i++) {
+        if (wormPositions[i].x != -1 && wormPositions[i].y != -1) {
+            drawImage(worm.pixel_data, worm.width, worm.height,
+                      wormPositions[i].x * CELL_SIZE, wormPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the worm was drawn
+            drawRect(wormPositions[i].x * CELL_SIZE, wormPositions[i].y * CELL_SIZE,
+                     (wormPositions[i].x + 1) * CELL_SIZE - 1, (wormPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
@@ -851,6 +883,17 @@ int main() {
         monkPositions[6].x = 8;
         monkPositions[6].y = 27;
 
+        wormPositions[0].x = 6;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 4;
+        wormPositions[1].y = 11;
+        wormPositions[2].x = 27;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 7;
+        wormPositions[3].y = 22;
+        wormPositions[4].x = 25;
+        wormPositions[4].y = 25;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
@@ -969,6 +1012,17 @@ int main() {
         applePositions[4].x = 30;
         applePositions[4].y = 29;
 
+        wormPositions[0].x = 17;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 12;
+        wormPositions[1].y = 13;
+        wormPositions[2].x = 25;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 9;
+        wormPositions[3].y = 18;
+        wormPositions[4].x = 28;
+        wormPositions[4].y = 28;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
@@ -1076,13 +1130,24 @@ int main() {
         applePositions[0].x = 15;
         applePositions[0].y = 5;
         applePositions[1].x = 14;
-        applePositions[1].y = 10;
+        applePositions[1].y = 9;
         applePositions[2].x = 29;
         applePositions[2].y = 5;
         applePositions[3].x = 7;
         applePositions[3].y = 29;
         applePositions[4].x = 27;
         applePositions[4].y = 30;
+
+        wormPositions[0].x = 14;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 14;
+        wormPositions[1].y = 8;
+        wormPositions[2].x = 28;
+        wormPositions[2].y = 3;
+        wormPositions[3].x = 7;
+        wormPositions[3].y = 27;
+        wormPositions[4].x = 27;
+        wormPositions[4].y = 29;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
@@ -1199,6 +1264,17 @@ int main() {
         applePositions[3].y = 29;
         applePositions[4].x = 26;
         applePositions[4].y = 30;
+
+        wormPositions[0].x = 12;
+        wormPositions[0].y = 6;
+        wormPositions[1].x = 3;
+        wormPositions[1].y = 11;
+        wormPositions[2].x = 22;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 10;
+        wormPositions[3].y = 27;
+        wormPositions[4].x = 25;
+        wormPositions[4].y = 27;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
