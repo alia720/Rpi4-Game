@@ -555,7 +555,6 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 }
 
 void DrawApple(){
-    wait(30);
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
         if (applePositions[i].x != -1 && applePositions[i].y != -1) {
@@ -961,7 +960,11 @@ int main() {
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
-            DrawApple();
+
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto MOUNTAIN_MAP;
