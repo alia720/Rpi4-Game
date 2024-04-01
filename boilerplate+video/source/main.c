@@ -626,11 +626,6 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
 
 
 int main() {
-    // Capture the initial timer value
-    unsigned int start_time = read_timer();
-
-    // 300 seconds = 5 minutes, 20 for test
-    unsigned int lose_timer = 20;
     init_framebuffer();
 
 
@@ -805,6 +800,11 @@ int main() {
     JUNGLE_MAP:
 
         // For Jungle Map
+
+        // Capture the initial timer value
+        unsigned int start_time = read_timer();
+        // 300 seconds = 5 minutes, 20 for test
+        unsigned int lose_timer = 20;
         
         walls[0][0].x = 1; walls[0][0].y = 2;
         walls[0][1].x = 1; walls[0][1].y = 8;
