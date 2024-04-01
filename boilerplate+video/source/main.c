@@ -22,6 +22,8 @@
 #include "shark.h"
 #include "tumbleweed.h"
 #include "cactus.h"
+#include "restartButton.h"
+#include "pauseMenu.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -524,10 +526,7 @@ void ReadController(Snake* snake) {
 }
 
 void ReadPauseController(){
-        // Read the current button states
     Read_SNES();
-
-
     // Check each button
     for (int i = 0; i < 16; i++)
     {
@@ -541,6 +540,7 @@ void ReadPauseController(){
                     if (buttons[i]) {
                         selectedButton = 1;
                         printfu("Start Pressed!\n");
+                        fillScreen(mapColor);
                         paused = 1;
                     }
                     break;
@@ -1040,17 +1040,18 @@ int main() {
                 while (paused == 1)
                 {
                     ReadPauseController();
-                    drawImage(startButton.pixel_data, startButton.width, startButton.height, 384, 450);
+                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                    drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
                     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
                     if(selectedButton == 0)
                     {
-                        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
                         drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
                     }
                     else
                     {
-                        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xF68633, 0); // Red color
                         drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
                     }
                 }                
@@ -1170,25 +1171,48 @@ int main() {
         wormPositions[4].y = 28;
 
         while (1) {
-            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            DrawSnake(snake);
-            ReadController(&snake);
-            MoveSnake(&snake);
-            DrawObj();
-            UpdateHearts(snake.hearts);
-            check_elapsed_time(start_time, lose_timer);
-            UpdateBoxes();
-            CheckBoxCollision(&snake);
 
-            unsigned int elapsed_time  = read_timer();
-            if (elapsed_time >= start_time + 30 * 1000000){
-                DrawApple();
+            if (paused == 0){
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+                DrawSnake(snake);
+                ReadController(&snake);
+                MoveSnake(&snake);
+                DrawObj();
+                UpdateHearts(snake.hearts);
+                UpdateBoxes();
+                check_elapsed_time(start_time, lose_timer);
+                CheckBoxCollision(&snake);
+
+                unsigned int elapsed_time  = read_timer();
+                if (elapsed_time >= start_time + 30 * 1000000){
+                    DrawApple();
+                }
+
+                if (roomStatus == 1) {
+                    goto OCEAN_MAP;
+                }      
+
+            } else {
+
+                while (paused == 1)
+                {
+                    ReadPauseController();
+                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                    drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
+                    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+
+                    if(selectedButton == 0)
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                    }
+                    else
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                    }
+                }                
             }
-
-            if (roomStatus == 1) {
-                goto OCEAN_MAP;
-            }      
-        
         }
 
 
@@ -1300,25 +1324,48 @@ int main() {
         wormPositions[4].y = 29;
 
         while (1) {
-            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            DrawSnake(snake);
-            ReadController(&snake);
-            MoveSnake(&snake);
-            DrawObj();
-            UpdateHearts(snake.hearts);
-            check_elapsed_time(start_time, lose_timer);
-            UpdateBoxes();
-            CheckBoxCollision(&snake);
 
-            unsigned int elapsed_time  = read_timer();
-            if (elapsed_time >= start_time + 30 * 1000000){
-                DrawApple();
+            if (paused == 0){
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+                DrawSnake(snake);
+                ReadController(&snake);
+                MoveSnake(&snake);
+                DrawObj();
+                UpdateHearts(snake.hearts);
+                UpdateBoxes();
+                check_elapsed_time(start_time, lose_timer);
+                CheckBoxCollision(&snake);
+
+                unsigned int elapsed_time  = read_timer();
+                if (elapsed_time >= start_time + 30 * 1000000){
+                    DrawApple();
+                }
+
+                if (roomStatus == 1) {
+                    goto DESERT_MAP;
+                }      
+
+            } else {
+
+                while (paused == 1)
+                {
+                    ReadPauseController();
+                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                    drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
+                    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+
+                    if(selectedButton == 0)
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                    }
+                    else
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                    }
+                }                
             }
-
-            if (roomStatus == 1) {
-                goto DESERT_MAP;
-            }      
-        
         }
 
 
@@ -1436,33 +1483,51 @@ int main() {
         cacPositions[1].y = 5;
 
         while (1) {
-            DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
-            DrawSnake(snake);
-            ReadController(&snake);
-            MoveSnake(&snake);
-            DrawObj();
-            DrawCac();
-            UpdateHearts(snake.hearts);
-            check_elapsed_time(start_time, lose_timer);
-            UpdateBoxes();
-
-            unsigned int elapsed_time  = read_timer();
-            if (elapsed_time >= start_time + 30 * 1000000){
-                DrawApple();
-            }
-
-            // Check collision with boxes
-            CheckBoxCollision(&snake);
-
-            if (roomStatus == 1) {
-                fillScreen(0x9AAF97); // Winning Screen
+            if (paused == 0){
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+                DrawSnake(snake);
+                ReadController(&snake);
+                MoveSnake(&snake);
+                DrawObj();
+                DrawCac();
+                UpdateHearts(snake.hearts);
                 check_elapsed_time(start_time, lose_timer);
-                unsigned int final_time = read_timer();
-                int level_score = calculate_score(start_time, final_time, bonus_score);
-                printfu("Game Complete! You have finished the game!\n");
-                while (1) {} // Enter an infinite loop
-            }      
-        
+                UpdateBoxes();
+
+                unsigned int elapsed_time  = read_timer();
+                if (elapsed_time >= start_time + 30 * 1000000){
+                    DrawApple();
+                }
+
+                // Check collision with boxes
+                CheckBoxCollision(&snake);
+
+                if (roomStatus == 1) {
+                    fillScreen(0x9AAF97); // Winning Screen
+                    check_elapsed_time(start_time, lose_timer);
+                    unsigned int final_time = read_timer();
+                    int level_score = calculate_score(start_time, final_time, bonus_score);
+                    printfu("Game Complete! You have finished the game!\n");
+                    while (1) {} // Enter an infinite loop
+                }      
+            } else {
+                while (paused == 1)
+                {
+                    ReadPauseController();
+                    drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                    drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
+                    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+                    if(selectedButton == 0)
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                    }
+                    else
+                    {
+                        drawRect(384, 450, 384 + restartButton.width, 450 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                    }
+                }
         }
         return 0;
     }
