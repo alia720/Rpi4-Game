@@ -32,7 +32,7 @@
 #define BOX_COLOR 0xFFFFFF00
 
 
-#define CLO_REG 0x7E003004
+#define CLO_REG 0xFE003004
 
 unsigned int wallColor = 0x013220;
 
