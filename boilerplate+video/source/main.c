@@ -19,6 +19,7 @@
 #include "beach_exit.h"
 #include "eagle.h"
 #include "home_exit.h"
+#include "worm.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -68,20 +69,13 @@ typedef struct {
 
 
 #define NUM_BOXES 3
-Box boxes[NUM_BOXES]; // Define array of moving boxes
-
-typedef struct {
-    Position position;
-} Apple;
+Box boxes[NUM_BOXES];
 
 #define NUM_APPLES 5
-Position applePositions[NUM_APPLES]; // Define array to hold positions for apples
+Position applePositions[NUM_APPLES];
 
-// Define a struct for the new object
-typedef struct {
-    Position position;
-    unsigned int color;
-} Object;
+#define NUM_WORMS 5
+Position wormPositions[NUM_WORMS];
 
 #define MONK_OBJECTS 7 // Define the number of objects
 Position monkPositions[MONK_OBJECTS]; // Declare an array to hold the objects
@@ -97,6 +91,14 @@ int selectedButton = 0;
 // Function to read the system timer value
 unsigned int read_timer() {
     return *((volatile unsigned int*)CLO_REG);
+}
+
+// Function to wait for a specified duration in seconds
+void wait(unsigned int seconds) {
+    unsigned int microseconds = seconds * 1000000; // Convert seconds to microseconds
+    unsigned *clo = (unsigned*)CLO_REG;
+    unsigned c = *clo + microseconds;
+    while (c > *clo);
 }
 
 unsigned int my_rand() {
@@ -165,6 +167,12 @@ void UpdateBoxes() {
             drawImage(monkey.pixel_data, monkey.width, monkey.height,
                     boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
         }
+
+        else if (exitStatus == 1){
+            drawImage(monkey.pixel_data, monkey.width, monkey.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
+        
     }
 }
 
@@ -179,6 +187,7 @@ int CheckBoxCollision(Snake* snake) {
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
+                bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
                 snake->positions[0].x = GRID_WIDTH / 2;
                 snake->positions[0].y = GRID_HEIGHT / 2;
@@ -213,10 +222,35 @@ int CheckBoxCollision(Snake* snake) {
     // Check for collision with objects
     for (int i = 0; i < MONK_OBJECTS; i++) {
         if (snake->positions[0].x == monkPositions[i].x && snake->positions[0].y == monkPositions[i].y) {
-            bonus_score += 50;
+            bonus_score -= 100;
+            snake->hearts--;  // Decrement the number of hearts
             // Remove the object from the game by setting its position to (-1, -1)
             monkPositions[i].x = -1;
             monkPositions[i].y = -1;
+            if (snake->hearts == 0) {
+                printfu("Game over! You're out of hearts.\n");
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            } else {
+                printfu("You lost a heart.");
+                bonus_score -= 50;
+                // Reset the snake's position to the middle of the grid
+                snake->positions[0].x = GRID_WIDTH / 2;
+                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->length = 1;  // Reset the snake's length
+
+
+                // Redraw the snake's head
+                Position headPos = snake->positions[0];
+                drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+
+                // Clear the snake's tail
+                Position lastPos = snake->positions[snake->length - 1];
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            }
             return 1; // Collision detected
         }
     }
@@ -464,6 +498,7 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 
 // Function to draw all the apples
 void DrawApples() {
+
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
         if (applePositions[i].x != -1 && applePositions[i].y != -1) {
@@ -904,8 +939,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
-
 
         // Initialize starting positions and directions for each box
         boxes[0].position.x = 5;
@@ -1020,7 +1053,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1137,7 +1169,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
