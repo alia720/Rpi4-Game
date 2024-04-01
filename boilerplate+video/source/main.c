@@ -47,6 +47,7 @@ int exitStatus = 0;
 int total_score = 0; // Global variable to store the player's total score
 int bonus_score = 0; // If player picks up object this can be added to, to add extra points
 int paused = 0;
+int selectedButton = 0;
 
 typedef struct {
     int x;
@@ -90,9 +91,6 @@ unsigned char* background_image = startScreen.pixel_data;
 
 
 unsigned int seed = 12345; // Choose a seed value
-
-
-int selectedButton = 0;
 
 // Function to read the system timer value
 unsigned int read_timer() {
@@ -522,6 +520,60 @@ void ReadController(Snake* snake) {
     if (!buttonPressed) {
         snake->direction.x = 0;
         snake->direction.y = 0;
+    }
+}
+
+void ReadPauseController(){
+        // Read the current button states
+    Read_SNES();
+
+
+    // Check each button
+    for (int i = 0; i < 16; i++)
+    {
+        // If the button state has changed since the last frame
+        if (buttons[i] != previousButton[i])
+        {
+            // Handle the button press
+            switch(i)
+            {
+                case(3):
+                    if (buttons[i]) {
+                        selectedButton = 1;
+                        printfu("Start Pressed!\n");
+                        paused = 1;
+                    }
+                    break;
+                case(5):
+                    if (buttons[i]) {
+                        selectedButton = 1;
+                        printfu("Choose quit\n");
+                    }
+                    break;
+                case(4):
+                    if (buttons[i]) {
+                        selectedButton = 0;
+                        printfu("Choose start\n");
+                    }
+                    break;
+                case(8):
+                    if (buttons[i]) {
+                        if (selectedButton == 0)
+                        {
+                            printfu("Game is Starting!\n");
+                            paused = 1;
+                        }
+                        else
+                        {
+                            fillScreen(00000);
+                            printfu("Game is ending!\n");
+                            return 0;
+                        }
+                    }
+            }
+            // Update the previous button state
+            previousButton[i] = buttons[i];
+        }
     }
 }
 
@@ -985,9 +1037,22 @@ int main() {
 
             } else {
 
-                while (1)
+                while (paused == 1)
                 {
-                    drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0);
+                    ReadPauseController();
+                    drawImage(startButton.pixel_data, startButton.width, startButton.height, 384, 450);
+                    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+
+                    if(selectedButton == 0)
+                    {
+                        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
+                    }
+                    else
+                    {
+                        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
+                    }
                 }                
             }
         }
