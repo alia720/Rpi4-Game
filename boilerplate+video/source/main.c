@@ -46,7 +46,6 @@ int roomStatus = 0;
 int exitStatus = 0;
 int total_score = 0; // Global variable to store the player's total score
 int bonus_score = 0; // If player picks up object this can be added to, to add extra points
-int isPaused = 0;
 
 typedef struct {
     int x;
@@ -517,46 +516,6 @@ void ReadController(Snake* snake) {
     }
 }
 
-void ReadControllerPause() {
-    Read_SNES();
-    int buttonPressed = 0;
-
-    for (int i = 0; i < 16; i++) {
-        if (buttons[i] != previousButton[i]) {
-            switch(i) {
-                case(3): // Start button
-                    if (buttons[i]) {
-                        isPaused = !isPaused;
-                        printfu("Start is being pressed!\n");
-                        buttonPressed = 1;
-                    }
-                    break;
-                case(4): // Up button
-                    if (buttons[i]) {
-                        printfu("Up is being pressed!\n");
-                        buttonPressed = 1;
-                    }
-                    break;
-                case(5): // Down button
-                    if (buttons[i]) {
-                        printfu("Down is being pressed!\n");
-                        buttonPressed = 1;
-                    }
-                    break;
-            }
-            // Update the previous button state
-            previousButton[i] = buttons[i];
-        }
-    }
-
-    // If the game is paused, draw a pause screen rectangle
-    if (isPaused) {
-        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 1);
-    } else {
-        drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, mapColor, 1);
-    }
-}
-
 void UpdateHearts(int hearts) {
     int heartSize = 32; // Assuming each heart is 32x32 pixels
     int startX = 0; // Starting x-coordinate for drawing hearts
@@ -997,7 +956,6 @@ int main() {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
-            ReadControllerPause();
             MoveSnake(&snake);
             DrawObj();
             UpdateHearts(snake.hearts);
