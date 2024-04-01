@@ -13,6 +13,15 @@
 #include "apple.h"
 #include "rope.h"
 #include "monkey.h"
+#include "water_exit.h"
+#include "tree.h"
+#include "beach_exit.h"
+#include "eagle.h"
+#include "home_exit.h"
+#include "worm.h"
+#include "shark.h"
+#include "tumbleweed.h"
+#include "cactus.h"
 
 #define GRID_WIDTH 32
 #define GRID_HEIGHT 24
@@ -23,13 +32,9 @@
 #define BOX_COLOR 0xFFFFFF00
 
 
-#define CLO_REG 0x7E003004
+#define CLO_REG 0xFE003004
 
 unsigned int wallColor = 0x013220;
-
-// Global variable to store the player's total score
-int total_score = 0;
-int bonus_score = 0; // If player picks up object this can be added to, to add extra points
 
 unsigned int mapColor = 0x2E5E33;
 
@@ -38,6 +43,9 @@ unsigned int mapColor = 0x2E5E33;
 #define EXIT_CELL_X 30  // teleport location bottom right corner
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
+int exitStatus = 0;
+int total_score = 0; // Global variable to store the player's total score
+int bonus_score = 0; // If player picks up object this can be added to, to add extra points
 
 typedef struct {
     int x;
@@ -63,20 +71,16 @@ typedef struct {
 
 
 #define NUM_BOXES 3
-Box boxes[NUM_BOXES]; // Define array of moving boxes
-
-typedef struct {
-    Position position;
-} Apple;
+Box boxes[NUM_BOXES];
 
 #define NUM_APPLES 5
-Position applePositions[NUM_APPLES]; // Define array to hold positions for apples
+Position applePositions[NUM_APPLES];
 
-// Define a struct for the new object
-typedef struct {
-    Position position;
-    unsigned int color;
-} Object;
+#define NUM_WORMS 5
+Position wormPositions[NUM_WORMS];
+
+#define NUM_CAC 2
+Position cacPositions[NUM_CAC];
 
 #define MONK_OBJECTS 7 // Define the number of objects
 Position monkPositions[MONK_OBJECTS]; // Declare an array to hold the objects
@@ -92,6 +96,14 @@ int selectedButton = 0;
 // Function to read the system timer value
 unsigned int read_timer() {
     return *((volatile unsigned int*)CLO_REG);
+}
+
+// Function to wait for a specified duration in seconds
+void wait(unsigned int seconds) {
+    unsigned int microseconds = seconds * 1000000; // Convert seconds to microseconds
+    unsigned *clo = (unsigned*)CLO_REG;
+    unsigned c = *clo + microseconds;
+    while (c > *clo);
 }
 
 unsigned int my_rand() {
@@ -116,8 +128,8 @@ void UpdateBoxes() {
         // Clear the previous position of the box
         Position lastPos = boxes[i].position;
         drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE,
-                 (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
-                 mapColor, 1);
+                (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1,
+                mapColor, 1);
 
 
         // Update the box's position
@@ -155,11 +167,25 @@ void UpdateBoxes() {
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
+        if (exitStatus == 0){
+            // Drawing monkey for enemy
+            drawImage(monkey.pixel_data, monkey.width, monkey.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
 
-        // Draw the box at its new position
-        drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE,
-                 (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1,
-                 BOX_COLOR, 1);
+        else if (exitStatus == 1){
+            drawImage(eagle.pixel_data, eagle.width, eagle.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
+        else if (exitStatus == 2){
+            drawImage(shark.pixel_data, shark.width, shark.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
+        else if (exitStatus == 3){
+            drawImage(tumbleweed.pixel_data, tumbleweed.width, tumbleweed.height,
+                    boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
+        }
+        
     }
 }
 
@@ -174,6 +200,7 @@ int CheckBoxCollision(Snake* snake) {
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
+                bonus_score -= 50;
                 // Reset the snake's position to the middle of the grid
                 snake->positions[0].x = GRID_WIDTH / 2;
                 snake->positions[0].y = GRID_HEIGHT / 2;
@@ -205,13 +232,83 @@ int CheckBoxCollision(Snake* snake) {
         }
     }
 
+        for (int i = 0; i < NUM_WORMS; i++) {
+        if (snake->positions[0].x == wormPositions[i].x && snake->positions[0].y == wormPositions[i].y) {
+            bonus_score += 50;
+            wormPositions[i].x = -1;
+            wormPositions[i].y = -1;
+            return 1; // Collision detected
+        }
+    }
+
+    // Check for collision with objects
+    for (int i = 0; i < NUM_CAC; i++) {
+        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y) {
+            bonus_score -= 100;
+            snake->hearts--;  // Decrement the number of hearts
+            // Remove the object from the game by setting its position to (-1, -1)
+            cacPositions[i].x = -1;
+            cacPositions[i].y = -1;
+            if (snake->hearts == 0) {
+                printfu("Game over! You're out of hearts.\n");
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            } else {
+                printfu("You lost a heart.");
+                bonus_score -= 50;
+                // Reset the snake's position to the middle of the grid
+                snake->positions[0].x = GRID_WIDTH / 2;
+                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->length = 1;  // Reset the snake's length
+
+
+                // Redraw the snake's head
+                Position headPos = snake->positions[0];
+                drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+
+                // Clear the snake's tail
+                Position lastPos = snake->positions[snake->length - 1];
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            }
+            return 1; // Collision detected
+        }
+    }
+
     // Check for collision with objects
     for (int i = 0; i < MONK_OBJECTS; i++) {
         if (snake->positions[0].x == monkPositions[i].x && snake->positions[0].y == monkPositions[i].y) {
-            bonus_score += 50;
+            bonus_score -= 100;
+            snake->hearts--;  // Decrement the number of hearts
             // Remove the object from the game by setting its position to (-1, -1)
             monkPositions[i].x = -1;
             monkPositions[i].y = -1;
+            if (snake->hearts == 0) {
+                printfu("Game over! You're out of hearts.\n");
+                fillScreen(00000);
+                while (1) {} // Enter an infinite loop
+            } else {
+                printfu("You lost a heart.");
+                bonus_score -= 50;
+                // Reset the snake's position to the middle of the grid
+                snake->positions[0].x = GRID_WIDTH / 2;
+                snake->positions[0].y = GRID_HEIGHT / 2;
+                snake->length = 1;  // Reset the snake's length
+
+
+                // Redraw the snake's head
+                Position headPos = snake->positions[0];
+                drawRect(headPos.x * CELL_SIZE, headPos.y * CELL_SIZE, (headPos.x + 1) * CELL_SIZE - 1, (headPos.y + 1) * CELL_SIZE - 1, SNAKE_COLOR, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+
+
+                // Clear the snake's tail
+                Position lastPos = snake->positions[snake->length - 1];
+                drawRect(lastPos.x * CELL_SIZE, lastPos.y * CELL_SIZE, (lastPos.x + 1) * CELL_SIZE - 1, (lastPos.y + 1) * CELL_SIZE - 1, mapColor, 1);
+                DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
+            }
             return 1; // Collision detected
         }
     }
@@ -230,8 +327,17 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 
-    drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    if (exitStatus == 0){
+        drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 1){
+        drawImage(water_exit.pixel_data, water_exit.width, water_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 2){
+        drawImage(beach_exit.pixel_data, beach_exit.width, beach_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    } else if (exitStatus == 3){
+        drawImage(home_exit.pixel_data, home_exit.width, home_exit.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
+    }
 }
+
 
 
 // Add a new function to check if a position is inside any of the walls
@@ -445,11 +551,12 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
         printfu("5 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
+        while (1){} //infinite loop to end game
+        
     }
 }
 
-// Function to draw all the apples
-void DrawApples() {
+void DrawApple(){
     // Draw each apple based on its position
     for (int i = 0; i < NUM_APPLES; i++) {
         if (applePositions[i].x != -1 && applePositions[i].y != -1) {
@@ -462,8 +569,25 @@ void DrawApples() {
                      mapColor, 1);
         }
     }
+}
 
-        // Draw each object based on its position
+// Function to draw all the apples
+void DrawObj() {
+
+    // Draw each worm based on its position
+    for (int i = 0; i < NUM_WORMS; i++) {
+        if (wormPositions[i].x != -1 && wormPositions[i].y != -1) {
+            drawImage(worm.pixel_data, worm.width, worm.height,
+                      wormPositions[i].x * CELL_SIZE, wormPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the worm was drawn
+            drawRect(wormPositions[i].x * CELL_SIZE, wormPositions[i].y * CELL_SIZE,
+                     (wormPositions[i].x + 1) * CELL_SIZE - 1, (wormPositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+
+    // Draw each object based on its position
     for (int i = 0; i < MONK_OBJECTS; i++) {
         if (monkPositions[i].x != -1 && monkPositions[i].y != -1) {
             drawImage(monkey.pixel_data, monkey.width, monkey.height,
@@ -472,6 +596,21 @@ void DrawApples() {
             // Clear the area where the object was drawn
             drawRect(monkPositions[i].x * CELL_SIZE, monkPositions[i].y * CELL_SIZE,
                      (monkPositions[i].x + 1) * CELL_SIZE - 1, (monkPositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+}
+
+void DrawCac(){
+        // Draw each object based on its position
+    for (int i = 0; i < NUM_CAC; i++) {
+        if (cacPositions[i].x != -1 && cacPositions[i].y != -1) {
+            drawImage(cactus.pixel_data, cactus.width, cactus.height,
+                      cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the object was drawn
+            drawRect(cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE,
+                     (cacPositions[i].x + 1) * CELL_SIZE - 1, (cacPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
@@ -490,18 +629,13 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
 
 
 int main() {
-    // Capture the initial timer value
-    unsigned int start_time = read_timer();
-
-    // 300 seconds = 5 minutes, 20 for test
-    unsigned int lose_timer = 20;
     init_framebuffer();
 
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
-    drawImage(startButton.pixel_data, startButton.width, startButton.height, 100, 600);
-    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 668, 600);
+    drawImage(startButton.pixel_data, startButton.width, startButton.height, 384, 450);
+    drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
 
 
     // Initialize GPIO Pins
@@ -552,7 +686,7 @@ int main() {
                                 printfu("Game is starting!\n");
                                 gameStarted = 1; // Set gameStarted to 1 when the start button is pressed
                                 drawImage(easyButton.pixel_data, easyButton.width, easyButton.height, 384, 450);
-                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 384, 650);
+                                drawImage(hardButton.pixel_data, hardButton.width, hardButton.height, 384, 600);
                             }
                             else
                             {
@@ -576,12 +710,12 @@ int main() {
             if(selectedButton == 0)
             {
                 drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xFF0000, 0); // Red color
-                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xF68633, 0);
+                drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xF68633, 0);
             }
             else
             {
                 drawRect(384, 450, 384 + startButton.width, 450 + startButton.height, 0xF68633, 0); // Red color
-                drawRect(384, 650, 384 + quitButton.width, 650 + quitButton.height, 0xFF0000, 0);
+                drawRect(384, 600, 384 + quitButton.width, 600 + quitButton.height, 0xFF0000, 0);
             }
         }
         else // If the game has started, draw the easy and hard buttons
@@ -589,12 +723,12 @@ int main() {
             if(selectedButton == 0)
             {
                 drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
-                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
+                drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
             }
             else
             {
                 drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
-                drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
+                drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
             }
         }
 
@@ -654,12 +788,12 @@ int main() {
                 if(selectedButton == 0)
                 {
                     drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xFF0000, 0); // Red color
-                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xF68633, 0);
+                    drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xF68633, 0);
                 }
                 else
                 {
                     drawRect(384, 450, 384 + easyButton.width, 450 + easyButton.height, 0xF68633, 0); // Red color
-                    drawRect(384, 650, 384 + hardButton.width, 650 + hardButton.height, 0xFF0000, 0);
+                    drawRect(384, 600, 384 + hardButton.width, 600 + hardButton.height, 0xFF0000, 0);
                 }
             }
         }
@@ -669,6 +803,11 @@ int main() {
     JUNGLE_MAP:
 
         // For Jungle Map
+
+        // Capture the initial timer value
+        unsigned int start_time = read_timer();
+        // 300 seconds = 5 minutes, 20 for test
+        unsigned int lose_timer = 300;
         
         walls[0][0].x = 1; walls[0][0].y = 2;
         walls[0][1].x = 1; walls[0][1].y = 8;
@@ -787,17 +926,47 @@ int main() {
         applePositions[4].x = 25;
         applePositions[4].y = 25;
 
+        monkPositions[0].x = 15;
+        monkPositions[0].y = 5;
+        monkPositions[1].x = 3;
+        monkPositions[1].y = 10;
+        monkPositions[2].x = 8;
+        monkPositions[2].y = 29;
+        monkPositions[3].x = 7;
+        monkPositions[3].y = 28;
+        monkPositions[4].x = 8;
+        monkPositions[4].y = 29;
+        monkPositions[5].x = 17;
+        monkPositions[5].y = 29;
+        monkPositions[6].x = 8;
+        monkPositions[6].y = 27;
+
+        wormPositions[0].x = 6;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 4;
+        wormPositions[1].y = 11;
+        wormPositions[2].x = 27;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 7;
+        wormPositions[3].y = 22;
+        wormPositions[4].x = 25;
+        wormPositions[4].y = 25;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             UpdateBoxes();
             check_elapsed_time(start_time, lose_timer);
             CheckBoxCollision(&snake);
 
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto MOUNTAIN_MAP;
@@ -809,7 +978,7 @@ int main() {
 
 
         roomStatus = 0;
-
+        exitStatus = 1;
 
         mapColor = 0x808080;
         wallColor = 0x4E4C4D;
@@ -875,8 +1044,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
-
 
         // Initialize starting positions and directions for each box
         boxes[0].position.x = 5;
@@ -907,32 +1074,32 @@ int main() {
         applePositions[4].x = 30;
         applePositions[4].y = 29;
 
-        monkPositions[0].x = 15;
-        monkPositions[0].y = 5;
-        monkPositions[1].x = 3;
-        monkPositions[1].y = 10;
-        monkPositions[2].x = 8;
-        monkPositions[2].y = 29;
-        monkPositions[3].x = 7;
-        monkPositions[3].y = 28;
-        monkPositions[4].x = 8;
-        monkPositions[4].y = 29;
-        monkPositions[5].x = 17;
-        monkPositions[5].y = 29;
-        monkPositions[6].x = 8;
-        monkPositions[6].y = 27;
+        wormPositions[0].x = 17;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 12;
+        wormPositions[1].y = 13;
+        wormPositions[2].x = 25;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 9;
+        wormPositions[3].y = 18;
+        wormPositions[4].x = 28;
+        wormPositions[4].y = 28;
 
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
 
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto OCEAN_MAP;
@@ -943,9 +1110,8 @@ int main() {
 
     OCEAN_MAP:
 
-
         roomStatus = 0;
-
+        exitStatus = 2;
 
         mapColor = 0x174AB0;
         wallColor = 0x040D23;
@@ -1007,7 +1173,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1031,7 +1196,7 @@ int main() {
         applePositions[0].x = 15;
         applePositions[0].y = 5;
         applePositions[1].x = 14;
-        applePositions[1].y = 10;
+        applePositions[1].y = 9;
         applePositions[2].x = 29;
         applePositions[2].y = 5;
         applePositions[3].x = 7;
@@ -1039,17 +1204,32 @@ int main() {
         applePositions[4].x = 27;
         applePositions[4].y = 30;
 
+        wormPositions[0].x = 14;
+        wormPositions[0].y = 3;
+        wormPositions[1].x = 14;
+        wormPositions[1].y = 8;
+        wormPositions[2].x = 28;
+        wormPositions[2].y = 3;
+        wormPositions[3].x = 7;
+        wormPositions[3].y = 27;
+        wormPositions[4].x = 27;
+        wormPositions[4].y = 29;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
             CheckBoxCollision(&snake);
 
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             if (roomStatus == 1) {
                 goto DESERT_MAP;
@@ -1062,7 +1242,7 @@ int main() {
 
 
         roomStatus = 0;
-
+        exitStatus = 3;
 
         mapColor = 0xC2B280;
         wallColor = 0xE1BF92;
@@ -1124,7 +1304,6 @@ int main() {
         snake.positions[0].y = 1;
         snake.direction.x = 0;
         snake.direction.y = 0;
-        snake.hearts = 4;
 
 
         // Initialize starting positions and directions for each box
@@ -1156,15 +1335,37 @@ int main() {
         applePositions[4].x = 26;
         applePositions[4].y = 30;
 
+        wormPositions[0].x = 12;
+        wormPositions[0].y = 6;
+        wormPositions[1].x = 3;
+        wormPositions[1].y = 11;
+        wormPositions[2].x = 22;
+        wormPositions[2].y = 5;
+        wormPositions[3].x = 10;
+        wormPositions[3].y = 27;
+        wormPositions[4].x = 25;
+        wormPositions[4].y = 27;
+
+        cacPositions[0].x = 26;
+        cacPositions[0].y = 26;
+        cacPositions[1].x = 12;
+        cacPositions[1].y = 5;
+
         while (1) {
             DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
             DrawSnake(snake);
             ReadController(&snake);
             MoveSnake(&snake);
-            DrawApples();
+            DrawObj();
+            DrawCac();
             UpdateHearts(snake.hearts);
             check_elapsed_time(start_time, lose_timer);
             UpdateBoxes();
+
+            unsigned int elapsed_time  = read_timer();
+            if (elapsed_time >= start_time + 30 * 1000000){
+                DrawApple();
+            }
 
             // Check collision with boxes
             CheckBoxCollision(&snake);
@@ -1173,7 +1374,7 @@ int main() {
                 fillScreen(0x9AAF97); // Winning Screen
                 check_elapsed_time(start_time, lose_timer);
                 unsigned int final_time = read_timer();
-                int level_score = calculate_score(start_time, final_time, bonus_score); // Add 0 or pass additional score
+                int level_score = calculate_score(start_time, final_time, bonus_score);
                 printfu("Game Complete! You have finished the game!\n");
                 while (1) {} // Enter an infinite loop
             }      
