@@ -38,7 +38,6 @@
 #define SNAKE_COLOR 0xFF00FF00
 #define BOX_COLOR 0xFFFFFF00
 
-
 #define CLO_REG 0xFE003004
 
 unsigned int wallColor = 0x013220;
@@ -50,7 +49,7 @@ unsigned int mapColor = 0x2E5E33;
 #define EXIT_CELL_X 30  // teleport location bottom right corner
 #define EXIT_CELL_Y 22
 int roomStatus = 0;
-int exitStatus = 0;
+int exitStatus = 0; // Exit status variable for determining what map the code is at
 int total_score = 0; // Global variable to store the player's total score
 int bonus_score = 0; // If player picks up object this can be added to, to add extra points
 int paused = 0;
@@ -62,7 +61,6 @@ typedef struct {
     int y;
 } Position;
 
-
 Position walls[NUM_WALLS][2];
 
 typedef struct {
@@ -72,8 +70,6 @@ typedef struct {
     int hearts;
 } Snake;
 
-
-// Define structure for moving box
 typedef struct {
     Position position;
     Position direction;
@@ -89,7 +85,7 @@ Position applePositions[NUM_APPLES];
 #define NUM_WORMS 5
 Position wormPositions[NUM_WORMS];
 
-#define NUM_CLOCKS 5
+#define NUM_CLOCKS 2
 Position clockPositions[NUM_CLOCKS];
 
 #define NUM_CAC 2
@@ -108,7 +104,6 @@ Position rockPositions[ROCK_OBJECTS];
 Position coralPositions[CORAL_OBJECTS];
 
 unsigned char* background_image = startScreen.pixel_data;
-
 
 unsigned int seed = 12345; // Choose a seed value
 
@@ -216,7 +211,7 @@ int CheckBoxCollision(Snake* snake) {
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
-                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
@@ -282,7 +277,7 @@ int CheckBoxCollision(Snake* snake) {
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
-                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
@@ -322,7 +317,7 @@ int CheckBoxCollision(Snake* snake) {
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
-                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
@@ -362,7 +357,7 @@ int CheckBoxCollision(Snake* snake) {
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
-                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
@@ -402,7 +397,7 @@ int CheckBoxCollision(Snake* snake) {
             if (snake->hearts == 0) {
                 printfu("Game over! You're out of hearts.\n");
                 fillScreen(00000);
-                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+                drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
                 while (1) {} // Enter an infinite loop
             } else {
                 printfu("You lost a heart.");
@@ -535,7 +530,7 @@ void MoveSnake(Snake* snake) {
         if (snake->hearts == 0) {
             printfu("Game over! You're out of hearts.\n");
             fillScreen(00000);
-            drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+            drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
             while (1) {} // Enter an infinite loop
         } else {
             printfu("You lost a heart.");
@@ -727,10 +722,10 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
 
     if (seconds >= lose_timer) {
         // Print the message
-        printfu("5 minutes have passed!\n");
+        printfu("9 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
-        drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 64, 64);
+        drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
         while (1){} //infinite loop to end game
         
     }
@@ -822,6 +817,21 @@ void DrawCac(){
             // Clear the area where the object was drawn
             drawRect(cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE,
                      (cacPositions[i].x + 1) * CELL_SIZE - 1, (cacPositions[i].y + 1) * CELL_SIZE - 1,
+                     mapColor, 1);
+        }
+    }
+}
+
+void DrawClock() {
+    // Draw each object based on its position
+    for (int i = 0; i < NUM_CLOCKS; i++) {
+        if (clockPositions[i].x != -1 && clockPositions[i].y != -1) {
+            drawImage(clock.pixel_data, clock.width, clock.height,
+                      clockPositions[i].x * CELL_SIZE, clockPositions[i].y * CELL_SIZE);
+        } else {
+            // Clear the area where the object was drawn
+            drawRect(clockPositions[i].x * CELL_SIZE, clockPositions[i].y * CELL_SIZE,
+                     (clockPositions[i].x + 1) * CELL_SIZE - 1, (clockPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
         }
     }
@@ -1206,12 +1216,10 @@ int main() {
         wormPositions[4].x = 25;
         wormPositions[4].y = 25;
 
-        cacPositions[0].x = 26;
-        cacPositions[0].y = 8;
-        cacPositions[1].x = 12;
-        cacPositions[1].y = 5;
-        cacPositions[2].x = 17;
-        cacPositions[2].y = 20;
+        clockPositions[0].x = 18;
+        clockPositions[0].y = 20;
+        clockPositions[1].x = 22;
+        clockPositions[1].y = 9;
 
         while (1) {
 
@@ -1223,7 +1231,7 @@ int main() {
                 MoveSnake(&snake);
                 DrawWorm();
                 DrawTre();
-                DrawCac();
+                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1391,6 +1399,11 @@ int main() {
         rockPositions[3].x = 23;
         rockPositions[3].y = 9;
 
+        clockPositions[0].x = 14;
+        clockPositions[0].y = 21;
+        clockPositions[1].x = 1;
+        clockPositions[1].y = 20;
+
         while (1) {
 
             if (paused == 0) {
@@ -1401,6 +1414,7 @@ int main() {
                 MoveSnake(&snake);
                 DrawWorm();
                 DrawRoc();
+                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1461,7 +1475,7 @@ int main() {
         walls[1][0].x = 4; walls[1][0].y = 4;
         walls[1][1].x = 10; walls[1][1].y = 4;
 
-        walls[2][0].x = 7; walls[2][0].y = 7;
+        walls[2][0].x = 7; walls[2][0].y = 9;
         walls[2][1].x = 7; walls[2][1].y = 13;
 
         walls[3][0].x = 10; walls[3][0].y = 10;
@@ -1538,10 +1552,10 @@ int main() {
         applePositions[1].y = 9;
         applePositions[2].x = 29;
         applePositions[2].y = 5;
-        applePositions[3].x = 7;
-        applePositions[3].y = 29;
+        applePositions[3].x = 2;
+        applePositions[3].y = 10;
         applePositions[4].x = 27;
-        applePositions[4].y = 30;
+        applePositions[4].y = 17;
 
         wormPositions[0].x = 14;
         wormPositions[0].y = 3;
@@ -1550,9 +1564,9 @@ int main() {
         wormPositions[2].x = 28;
         wormPositions[2].y = 3;
         wormPositions[3].x = 7;
-        wormPositions[3].y = 27;
+        wormPositions[3].y = 5;
         wormPositions[4].x = 27;
-        wormPositions[4].y = 29;
+        wormPositions[4].y = 21;
 
         coralPositions[0].x = 20;
         coralPositions[0].y = 9;
@@ -1564,6 +1578,11 @@ int main() {
         coralPositions[3].y = 9;
         coralPositions[4].x = 16;
         coralPositions[4].y = 2;
+
+        clockPositions[0].x = 7;
+        clockPositions[0].y = 21;
+        clockPositions[1].x = 20;
+        clockPositions[1].y = 20;
        
 
         while (1) {
@@ -1576,6 +1595,7 @@ int main() {
                 MoveSnake(&snake);
                 DrawWorm();
                 DrawCor();
+                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1655,7 +1675,7 @@ int main() {
         walls[7][0].x = 22; walls[7][0].y = 15;
         walls[7][1].x = 28; walls[7][1].y = 15;
 
-        walls[8][0].x = 25; walls[8][0].y = 1;
+        walls[8][0].x = 25; walls[8][0].y = 2;
         walls[8][1].x = 25; walls[8][1].y = 7;
 
         walls[9][0].x = 28; walls[9][0].y = 19;
@@ -1713,9 +1733,9 @@ int main() {
         applePositions[2].x = 22;
         applePositions[2].y = 10;
         applePositions[3].x = 7;
-        applePositions[3].y = 29;
+        applePositions[3].y = 19;
         applePositions[4].x = 26;
-        applePositions[4].y = 30;
+        applePositions[4].y = 16;
         applePositions[5].x = 8;
         applePositions[5].y = 20;
 
@@ -1726,9 +1746,9 @@ int main() {
         wormPositions[2].x = 22;
         wormPositions[2].y = 5;
         wormPositions[3].x = 10;
-        wormPositions[3].y = 27;
+        wormPositions[3].y = 3;
         wormPositions[4].x = 25;
-        wormPositions[4].y = 27;
+        wormPositions[4].y = 19;
 
         cacPositions[0].x = 26;
         cacPositions[0].y = 8;
@@ -1736,6 +1756,11 @@ int main() {
         cacPositions[1].y = 5;
         cacPositions[2].x = 17;
         cacPositions[2].y = 20;
+
+        clockPositions[0].x = 28;
+        clockPositions[0].y = 3;
+        clockPositions[1].x = 20;
+        clockPositions[1].y = 10;
 
         while (1) {
             if (paused == 0){
@@ -1745,6 +1770,7 @@ int main() {
                 MoveSnake(&snake);
                 DrawWorm();
                 DrawCac();
+                DrawClock();
                 UpdateHearts(snake.hearts);
                 check_elapsed_time(start_time, lose_timer);
                 UpdateBoxes();
@@ -1764,7 +1790,7 @@ int main() {
                     final_time = (time * 1000000) + final_time;
                     int level_score = calculate_score(start_time, final_time, bonus_score);
                     printfu("Game Complete! You have finished the game!\n");
-                    drawImage(winScreen.pixel_data, winScreen.width, winScreen.height, 64, 64);
+                    drawImage(winScreen.pixel_data, winScreen.width, winScreen.height, 0, 0);
                     while (1) {} // Enter an infinite loop
                 }      
             } else {
