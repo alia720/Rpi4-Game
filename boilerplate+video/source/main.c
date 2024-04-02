@@ -1206,6 +1206,13 @@ int main() {
         wormPositions[4].x = 25;
         wormPositions[4].y = 25;
 
+        cacPositions[0].x = 26;
+        cacPositions[0].y = 8;
+        cacPositions[1].x = 12;
+        cacPositions[1].y = 5;
+        cacPositions[2].x = 17;
+        cacPositions[2].y = 20;
+
         while (1) {
 
             if (paused == 0) {
@@ -1216,6 +1223,7 @@ int main() {
                 MoveSnake(&snake);
                 DrawWorm();
                 DrawTre();
+                DrawCac();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
