@@ -120,6 +120,7 @@ void wait(unsigned int seconds) {
     while (c > *clo);
 }
 
+// Function for random var
 unsigned int my_rand() {
     seed = seed * 1103515245 + 12345;
     return (unsigned int)(seed / 65536) % 32768;
@@ -163,7 +164,7 @@ void UpdateBoxes() {
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
-
+            // Draw wall color
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
@@ -177,16 +178,16 @@ void UpdateBoxes() {
             boxes[i].position.x += boxes[i].direction.x;
             boxes[i].position.y += boxes[i].direction.y;
 
-
+            // Draw wall color
             drawRect(boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE, (boxes[i].position.x + 1) * CELL_SIZE - 1, (boxes[i].position.y + 1) * CELL_SIZE - 1, wallColor, 1);
         }
 
+
+        // Draw enemies depending on which map you are at
         if (exitStatus == 0){
-            // Drawing monkey for enemy
             drawImage(monkey.pixel_data, monkey.width, monkey.height,
                     boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
         }
-
         else if (exitStatus == 1){
             drawImage(eagle.pixel_data, eagle.width, eagle.height,
                     boxes[i].position.x * CELL_SIZE, boxes[i].position.y * CELL_SIZE);
@@ -203,7 +204,7 @@ void UpdateBoxes() {
     }
 }
 
-
+// Function to check collision for all objects
 int CheckBoxCollision(Snake* snake) {
     for (int i = 0; i < NUM_BOXES; i++) {
         if (snake->positions[0].x == boxes[i].position.x && snake->positions[0].y == boxes[i].position.y) {
@@ -216,7 +217,7 @@ int CheckBoxCollision(Snake* snake) {
             } else {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
-                // Reset the snake's position to the middle of the grid
+                // Reset the snake's position
                 snake->positions[0].x = 1;
                 snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
@@ -257,16 +258,14 @@ int CheckBoxCollision(Snake* snake) {
     }
     for (int i = 0; i < NUM_CLOCKS; i++) {
         if (snake->positions[0].x == clockPositions[i].x && snake->positions[0].y == clockPositions[i].y) {
-            time += 30;
-            printfu("30 seconds has been added!");
+            time += 120;
+            printfu("2 minutes have been added!");
             clockPositions[i].x = -1;
             clockPositions[i].y = -1;
             return 1;
         }
     }
 
-
-    // Check for collision with objects
     for (int i = 0; i < NUM_CAC; i++) {
         if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y) {
             bonus_score -= 100;
@@ -282,7 +281,7 @@ int CheckBoxCollision(Snake* snake) {
             } else {
                 printfu("You lost a heart.");
                 bonus_score -= 50;
-                // Reset the snake's position to the middle of the grid
+                // Reset the snake's position
                 snake->positions[0].x = 1;
                 snake->positions[0].y = 1;
                 snake->length = 1;  // Reset the snake's length
@@ -346,7 +345,7 @@ int CheckBoxCollision(Snake* snake) {
         }
     }
 
-        // Check for collision with tree objects
+    // Check for collision with coral objects
     for (int i = 0; i < CORAL_OBJECTS; i++) {
         if (snake->positions[0].x == coralPositions[i].x && snake->positions[0].y == coralPositions[i].y) {
             bonus_score -= 100;
@@ -440,6 +439,7 @@ void DrawGrid(int gridWidth, int gridHeight, int cellSize, unsigned int gridColo
         drawRect(0, y * cellSize, gridWidth * cellSize - 1, y * cellSize, gridColor, 0);
     }
 
+    // Draw the specified exit based on what map you are at
     if (exitStatus == 0){
         drawImage(rope.pixel_data, rope.width, rope.height, EXIT_CELL_X * CELL_SIZE, EXIT_CELL_Y * CELL_SIZE);
     } else if (exitStatus == 1){
@@ -471,6 +471,7 @@ int IsInsideWall(Position pos) {
     return 0;
 }
 
+// Function to draw the snake
 void DrawSnake(Snake snake) {
     for (int i = 0; i < snake.length; i++) {
         Position pos = snake.positions[i];
@@ -512,7 +513,6 @@ void DrawWall(int gridWidth, int gridHeight, int cellSize, unsigned int wallColo
 void MoveSnake(Snake* snake) {
     Position lastPos = snake->positions[snake->length - 1]; // Save the last position
 
-
     // Shift the positions
     for (int i = snake->length - 1; i > 0; i--) {
         snake->positions[i] = snake->positions[i - 1];
@@ -538,7 +538,6 @@ void MoveSnake(Snake* snake) {
             snake->positions[0].x = 1;
             snake->positions[0].y = 1;
             snake->length = 1;  // Reset the snake's length
-
 
             // Redraw the snake's head
             Position headPos = snake->positions[0];
@@ -568,11 +567,10 @@ void MoveSnake(Snake* snake) {
 }
 
 
-
+// Function to read controller input for snake movement
 void ReadController(Snake* snake) {
     Read_SNES();
     int buttonPressed = 0;
-
 
     for (int i = 0; i < 16; i++)
     {
@@ -630,7 +628,6 @@ void ReadController(Snake* snake) {
         }
     }
 
-
     // If no button is pressed, stop the snake
     if (!buttonPressed) {
         snake->direction.x = 0;
@@ -638,6 +635,7 @@ void ReadController(Snake* snake) {
     }
 }
 
+// Reading controller input for pause screen
 void ReadPauseController(){
     Read_SNES();
     // Check each button
@@ -679,8 +677,8 @@ void ReadPauseController(){
                         else
                         {
                             fillScreen(00000);
-                            printfu("Going to main menu!\n");
-                            main();
+                            printfu("Quitting the game!\n");
+                            while (1) {}
                         }
                     }
             }
@@ -691,11 +689,11 @@ void ReadPauseController(){
 }
 
 void UpdateHearts(int hearts) {
-    int heartSize = 32; // Assuming each heart is 32x32 pixels
+    int heartSize = 32; // Each heart is 32x32 pixels
     int startX = 0; // Starting x-coordinate for drawing hearts
     int y = 0; // Fixed y-coordinate for drawing hearts
     int padding = 5; // Padding between hearts
-    int totalWidth = (heartSize + padding) * hearts * 4;
+    int totalWidth = (heartSize + padding) * hearts * 4; // Extra padding the get rid of previous hearts
 
     // Clear the area where hearts are drawn
     drawRect(startX, y, startX + totalWidth + padding, y + heartSize, wallColor, 1);
@@ -706,7 +704,7 @@ void UpdateHearts(int hearts) {
     }
 }
 
-
+// Function to check the elapsed time. (lose_timer in seconds, start_time in micro)
 void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
     // Capture the current timer value
     unsigned int end_time = read_timer();
@@ -717,12 +715,9 @@ void check_elapsed_time(unsigned int start_time, unsigned int lose_timer) {
     // Convert elapsed time to seconds
     float seconds = (float)elapsed_time / 1e6;
 
-    // Print the elapsed time
-    //printf("Elapsed time: %.6f seconds\n", seconds);
-
     if (seconds >= lose_timer) {
         // Print the message
-        printfu("9 minutes have passed!\n");
+        printfu("5 minutes have passed!\n");
         printfu("Game over!\n");
         fillScreen(00000);
         drawImage(loseScreen.pixel_data, loseScreen.width, loseScreen.height, 0, 0);
@@ -746,7 +741,7 @@ void DrawApple(){
     }
 }
 
-// Function to draw all the apples
+// Function to draw all the worms
 void DrawWorm() {
     // Draw each worm based on its position
     for (int i = 0; i < NUM_WORMS; i++) {
@@ -763,13 +758,13 @@ void DrawWorm() {
 }
 
 void DrawTre(){
-    // Draw each map-based object based on its position
+    // Draw each tree object based on its position
     for (int i = 0; i < TREE_OBJECTS; i++) {
         if (treePositions[i].x != -1 && treePositions[i].y != -1) {
             drawImage(tree.pixel_data, tree.width, tree.height,
                     treePositions[i].x * CELL_SIZE, treePositions[i].y * CELL_SIZE);
         } else {
-            // Clear the area where the object was drawn
+            // Clear the area where the tree was drawn
             drawRect(treePositions[i].x * CELL_SIZE, treePositions[i].y * CELL_SIZE,
                     (treePositions[i].x + 1) * CELL_SIZE - 1, (treePositions[i].y + 1) * CELL_SIZE - 1,
                     mapColor, 1);
@@ -778,13 +773,13 @@ void DrawTre(){
 }
 
 void DrawRoc(){
-    // Draw each map-based object based on its position
+    // Draw each rock object based on its position
     for (int i = 0; i < ROCK_OBJECTS; i++) {
         if (rockPositions[i].x != -1 && rockPositions[i].y != -1) {
             drawImage(rock.pixel_data, rock.width, rock.height,
                     rockPositions[i].x * CELL_SIZE, rockPositions[i].y * CELL_SIZE);
         } else {
-            // Clear the area where the object was drawn
+            // Clear the area where the rock was drawn
             drawRect(rockPositions[i].x * CELL_SIZE, rockPositions[i].y * CELL_SIZE,
                     (rockPositions[i].x + 1) * CELL_SIZE - 1, (rockPositions[i].y + 1) * CELL_SIZE - 1,
                     mapColor, 1);
@@ -793,13 +788,13 @@ void DrawRoc(){
 }
 
 void DrawCor(){
-    // Draw each map-based object based on its position
+    // Draw each coral object based on its position
     for (int i = 0; i < CORAL_OBJECTS; i++) {
         if (coralPositions[i].x != -1 && coralPositions[i].y != -1) {
             drawImage(coral.pixel_data, coral.width, coral.height,
                     coralPositions[i].x * CELL_SIZE, coralPositions[i].y * CELL_SIZE);
         } else {
-            // Clear the area where the object was drawn
+            // Clear the area where the coral was drawn
             drawRect(coralPositions[i].x * CELL_SIZE, coralPositions[i].y * CELL_SIZE,
                     (coralPositions[i].x + 1) * CELL_SIZE - 1, (coralPositions[i].y + 1) * CELL_SIZE - 1,
                     mapColor, 1);
@@ -808,13 +803,13 @@ void DrawCor(){
 }
 
 void DrawCac(){
-    // Draw each object based on its position
+    // Draw each cactus object based on its position
     for (int i = 0; i < NUM_CAC; i++) {
         if (cacPositions[i].x != -1 && cacPositions[i].y != -1) {
             drawImage(cactus.pixel_data, cactus.width, cactus.height,
                       cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE);
         } else {
-            // Clear the area where the object was drawn
+            // Clear the area where the cactus object was drawn
             drawRect(cacPositions[i].x * CELL_SIZE, cacPositions[i].y * CELL_SIZE,
                      (cacPositions[i].x + 1) * CELL_SIZE - 1, (cacPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
@@ -823,13 +818,13 @@ void DrawCac(){
 }
 
 void DrawClock() {
-    // Draw each object based on its position
+    // Draw each clock object based on its position
     for (int i = 0; i < NUM_CLOCKS; i++) {
         if (clockPositions[i].x != -1 && clockPositions[i].y != -1) {
             drawImage(clock.pixel_data, clock.width, clock.height,
                       clockPositions[i].x * CELL_SIZE, clockPositions[i].y * CELL_SIZE);
         } else {
-            // Clear the area where the object was drawn
+            // Clear the area where the clock object was drawn
             drawRect(clockPositions[i].x * CELL_SIZE, clockPositions[i].y * CELL_SIZE,
                      (clockPositions[i].x + 1) * CELL_SIZE - 1, (clockPositions[i].y + 1) * CELL_SIZE - 1,
                      mapColor, 1);
@@ -837,6 +832,7 @@ void DrawClock() {
     }
 }
 
+// Function to initialize all of the objects to -1 (so that every object doesn't spawn on map 1)
 void initObj(){
     // Loop through cacPositions
     for (int i = 0; i < NUM_CAC; i++) {
@@ -869,7 +865,7 @@ void initObj(){
     }
 }
 
-// Function to calculate score based on time taken and optional additional score
+// Function to calculate score based on time taken and additional score
 int calculate_score(unsigned int start_time, unsigned int end_time, int additional_score) {
     unsigned int elapsed_time = end_time - start_time;
     int score = 1000 - (elapsed_time / 10); // MAX_SCORE - (elapsed_time / TIME_SCALE_FACTOR)
@@ -882,21 +878,6 @@ int calculate_score(unsigned int start_time, unsigned int end_time, int addition
 
 int main() {
     init_framebuffer();
-
-    // Set a color for the text (ARGB format)
-    unsigned int color = 0xFFFFFFFF; // White color
-
-    // Set a position for the text
-    int x = 900;
-    int y = 10;
-
-    // Set the text attribute
-    unsigned char attr = 0x0F; // This value might need to be adjusted depending on your implementation
-
-    // The string to be drawn
-    char *s = "Hello, world!";
-
-
 
     // Draw the start screen and the buttons
     drawImage(startScreen.pixel_data, startScreen.width, startScreen.height, 0, 0);
@@ -962,8 +943,6 @@ int main() {
                             }
                         }
                 }
-
-
                 // Update the previous button state
                 previousButton[i] = buttons[i];
             }
@@ -1072,8 +1051,8 @@ int main() {
 
         // Capture the initial timer value
         unsigned int start_time = read_timer();
-        // 300 seconds = 5 minutes, 20 for test
-        unsigned int lose_timer = 540;
+        // 300 seconds = 5 minutes
+        unsigned int lose_timer = 300;
 
         walls[0][0].x = 1; walls[0][0].y = 2;
         walls[0][1].x = 1; walls[0][1].y = 8;
@@ -1226,12 +1205,9 @@ int main() {
             if (paused == 0) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
-                drawString(x, y, s, attr);
                 ReadController(&snake);
                 MoveSnake(&snake);
-                DrawWorm();
                 DrawTre();
-                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1240,6 +1216,8 @@ int main() {
                 unsigned int elapsed_time  = read_timer();
                 if (elapsed_time >= start_time + 30 * 1000000){
                     DrawApple();
+                    DrawWorm();
+                    DrawClock();
                 }
 
                 if (roomStatus == 1) {
@@ -1409,12 +1387,9 @@ int main() {
             if (paused == 0) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
-                drawString(x, y, s, attr);
                 ReadController(&snake);
                 MoveSnake(&snake);
-                DrawWorm();
                 DrawRoc();
-                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1423,6 +1398,8 @@ int main() {
                 unsigned int elapsed_time  = read_timer();
                 if (elapsed_time >= start_time + 30 * 1000000){
                     DrawApple();
+                    DrawWorm();
+                    DrawClock();
                 }
 
                 if (roomStatus == 1) {
@@ -1590,12 +1567,9 @@ int main() {
             if (paused == 0) {
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
-                drawString(x, y, s, attr);
                 ReadController(&snake);
                 MoveSnake(&snake);
-                DrawWorm();
                 DrawCor();
-                DrawClock();
                 UpdateHearts(snake.hearts);
                 UpdateBoxes();
                 check_elapsed_time(start_time, lose_timer);
@@ -1604,6 +1578,8 @@ int main() {
                 unsigned int elapsed_time  = read_timer();
                 if (elapsed_time >= start_time + 30 * 1000000){
                     DrawApple();
+                    DrawWorm();
+                    DrawClock();
                 }
 
                 if (roomStatus == 1) {
@@ -1768,9 +1744,7 @@ int main() {
                 DrawSnake(snake);
                 ReadController(&snake);
                 MoveSnake(&snake);
-                DrawWorm();
                 DrawCac();
-                DrawClock();
                 UpdateHearts(snake.hearts);
                 check_elapsed_time(start_time, lose_timer);
                 UpdateBoxes();
@@ -1778,6 +1752,8 @@ int main() {
                 unsigned int elapsed_time  = read_timer();
                 if (elapsed_time >= start_time + 30 * 1000000){
                     DrawApple();
+                    DrawWorm();
+                    DrawClock();
                 }
 
                 // Check collision with boxes
@@ -1787,7 +1763,7 @@ int main() {
                     fillScreen(0x9AAF97); // Winning Screen
                     check_elapsed_time(start_time, lose_timer);
                     unsigned int final_time = read_timer();
-                    final_time = (time * 1000000) + final_time;
+                    final_time = (time * 1000000) + final_time; // convert the bonus time added into seconds and calculate score
                     int level_score = calculate_score(start_time, final_time, bonus_score);
                     printfu("Game Complete! You have finished the game!\n");
                     drawImage(winScreen.pixel_data, winScreen.width, winScreen.height, 0, 0);
@@ -1795,8 +1771,8 @@ int main() {
                 }      
             } else {
                 drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
-                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
-                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 352);
+                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 512);
                 while (paused == 1)
                 {   
                     ReadPauseController();
