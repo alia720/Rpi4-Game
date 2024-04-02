@@ -1,3 +1,5 @@
+// Created by: Sunny Hoang (30170708) and Ali Al-Yasseen (30151000)
+
 #include "gpio.h"
 #include "uart.h"
 #include "framebuffer.h"
