@@ -273,7 +273,7 @@ int CheckBoxCollision(Snake* snake) {
 
     // Check for collision with objects
     for (int i = 0; i < NUM_CAC; i++) {
-        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y) {
+        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y && snake->positions[0].y == cacPositions[i].y + 1) {
             bonus_score -= 100;
             snake->hearts--;  // Decrement the number of hearts
             // Remove the object from the game by setting its position to (-1, -1)
@@ -1671,8 +1671,6 @@ int main() {
         {
             previousButton[i] = buttons[i];
         }
-balls sussy
-
         // Snake snake;
         snake.length = 1;
         snake.positions[0].x = 1;
