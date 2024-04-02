@@ -273,7 +273,7 @@ int CheckBoxCollision(Snake* snake) {
 
     // Check for collision with objects
     for (int i = 0; i < NUM_CAC; i++) {
-        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y && snake->positions[0].y == cacPositions[i].y + 1) {
+        if (snake->positions[0].x == cacPositions[i].x && snake->positions[0].y == cacPositions[i].y) {
             bonus_score -= 100;
             snake->hearts--;  // Decrement the number of hearts
             // Remove the object from the game by setting its position to (-1, -1)
@@ -1738,7 +1738,7 @@ int main() {
         cacPositions[2].y = 20;
 
         while (1) {
-            // if (paused == 0){
+            if (paused == 0){
                 DrawGrid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE, GRID_COLOR);
                 DrawSnake(snake);
                 ReadController(&snake);
@@ -1759,33 +1759,32 @@ int main() {
 
                 if (roomStatus == 1) {
                     fillScreen(0x9AAF97); // Winning Screen
-                    // check_elapsed_time(start_time, lose_timer);
-                    // unsigned int final_time = read_timer();
-                    // final_time = (time * 1000000) + final_time;
-                    // int level_score = calculate_score(start_time, final_time, bonus_score);
+                    check_elapsed_time(start_time, lose_timer);
+                    unsigned int final_time = read_timer();
+                    final_time = (time * 1000000) + final_time;
+                    int level_score = calculate_score(start_time, final_time, bonus_score);
                     printfu("Game Complete! You have finished the game!\n");
                     drawImage(winScreen.pixel_data, winScreen.width, winScreen.height, 64, 64);
                     while (1) {} // Enter an infinite loop
                 }      
-            // } else {
-            //     drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
-            //     drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
-            //     drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
-            //     while (paused == 1)
-            //     {   
-            //         ReadPauseController();
-            //         if(selectedButton == 0)
-            //         {
-            //             drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xFF0000, 0); // Red color
-            //             drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xF68633, 0);
-            //         }
-            //         else
-            //         {
-            //             drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xF68633, 0); // Red color
-            //             drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xFF0000, 0);
-            //         }
-            //     }
-            // }
-            return 0;
+            } else {
+                drawImage(pauseMenu.pixel_data, pauseMenu.width, pauseMenu.height, 64, 64);
+                drawImage(restartButton.pixel_data, restartButton.width, restartButton.height, 384, 450);
+                drawImage(quitButton.pixel_data, quitButton.width, quitButton.height, 384, 600);
+                while (paused == 1)
+                {   
+                    ReadPauseController();
+                    if(selectedButton == 0)
+                    {
+                        drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xFF0000, 0); // Red color
+                        drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xF68633, 0);
+                    }
+                    else
+                    {
+                        drawRect(384, 352, 384 + restartButton.width, 352 + restartButton.height, 0xF68633, 0); // Red color
+                        drawRect(384, 512, 384 + quitButton.width, 512 + quitButton.height, 0xFF0000, 0);
+                    }
+                }
+            }
         }
 }
