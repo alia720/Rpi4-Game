@@ -2,10 +2,6 @@
 
 **Snake Run** is a snake game written in C and AArch64 assembly. It runs **bare metal** on a Raspberry Pi 4, with no operating system, and takes input from a real **SNES controller** wired to the Pi's GPIO pins.
 
-> 🎓 **This is a CPSC 359 (Computing Machinery II) project**, built for the Winter 2024 term by **Sunny Hoang** and **Ali Al-Yasseen**.
-
-![Snake Run start screen](docs/screenshots/start-screen.png)
-
 ---
 
 ## Screenshots
@@ -30,18 +26,6 @@
 - **SNES controller driver:** reads all 16 button bits from the controller by bit-banging the latch, clock and data lines over GPIO, timed with the Pi's system timer.
 - **UART debug output:** sends text to a serial console at 115200 baud (8N1) on GPIO 14 and 15.
 - **Custom art:** a jungle title screen and a snake and apple sprite sheet, exported from GIMP as C source.
-
-## Project status
-
-This is a course project and the game is still being built. Right now:
-
-- [x] Framebuffer setup and drawing routines
-- [x] Title screen
-- [x] Game grid
-- [x] Snake and apple sprites
-- [x] SNES controller driver (as a standalone program that prints each button press over UART)
-- [ ] Hook the controller up to the game loop
-- [ ] Snake movement, growth, collisions and score
 
 ---
 
