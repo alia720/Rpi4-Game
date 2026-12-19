@@ -2,8 +2,6 @@
 
 **Snake Run** is a maze game written in C and AArch64 assembly. It runs **bare metal** on a Raspberry Pi 4, with no operating system, and takes input from a real **SNES controller** wired to the Pi's GPIO pins. Guide the snake through four worlds, dodge the animals and hazards, and reach each world's exit before the five-minute clock runs out.
 
-> 🎓 **This is a CPSC 359 (Computing Machinery II) project**, built for the Winter 2024 term by **Sunny Hoang** and **Ali Al-Yasseen**.
-
 ![Snake Run gameplay: the title menu, the pause menu, then all four worlds through to the win screen](docs/screenshots/gameplay.gif)
 
 <sub>A full playthrough at 2× speed: title menu, the pause menu, then the jungle, mountain, ocean and desert worlds, ending on the win screen.</sub>
