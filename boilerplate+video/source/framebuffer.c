@@ -79,6 +79,11 @@ void init_framebuffer()
 
 void drawPixel(int x, int y, unsigned int color)
 {
+    // Skip pixels outside the screen. Without this, anything drawn past the right
+    // edge (such as walls placed beyond the 32 x 24 grid) wraps onto the next row,
+    // and anything past the bottom writes into memory after the framebuffer.
+    if (x < 0 || y < 0 || x >= (int)width || y >= (int)height) return;
+
     int offs = (y * pitch) + (x * 4);
     *((unsigned int*)(framebuffer + offs)) = color; // deref pixel at address, store color code in it!
 }

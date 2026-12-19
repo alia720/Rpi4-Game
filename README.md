@@ -72,7 +72,7 @@ Rpi4-Game/
 │   │   ├── uart.c/.h         # Serial console
 │   │   ├── gpio.h            # GPIO register addresses
 │   │   └── start.S           # Boot code: parks the extra cores, sets up the stack, calls main
-│   ├── kernel8.img           # Prebuilt image, ready to copy to an SD card
+│   ├── kernel8.img           # Older prebuilt image (rebuild for the current code)
 │   ├── link.ld               # Linker script
 │   ├── makefile
 │   └── rpi4.cfg              # OpenOCD config for JTAG debugging
@@ -138,7 +138,7 @@ Each build produces `kernel8.img` (the image the Pi boots), along with `kernel8.
 ## Running on the Pi
 
 1. Format a microSD card as FAT32 and copy the Raspberry Pi 4 boot firmware onto it (`start4.elf`, `fixup4.dat` and the `bcm2711-rpi-4-b.dtb` device tree).
-2. Copy `boilerplate+video/kernel8.img` (the prebuilt one, or the one you built) to the root of the card.
+2. Build the game (see above) and copy `boilerplate+video/kernel8.img` to the root of the card. The prebuilt `kernel8.img` in the repo is an older build from March 2024. It doesn't include the final win, lose and pause screens or the wall-drawing fix.
 3. Connect the display, the SNES controller and, if you want console output, the serial adapter (115200 baud, 8N1).
 4. Power on the Pi.
 

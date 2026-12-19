@@ -1700,7 +1700,7 @@ int main() {
 
 
         boxes[2].position.x = 25;
-        boxes[2].position.y = 15;
+        boxes[2].position.y = 14; // (25,15) is inside a wall on this map
         boxes[2].direction.x = 0;
         boxes[2].direction.y = -1;
 
