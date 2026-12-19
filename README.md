@@ -6,8 +6,6 @@
 
 <sub>A full playthrough at 2× speed: title menu, the pause menu, then the jungle, mountain, ocean and desert worlds, ending on the win screen.</sub>
 
-> 💡 **The finished game is on the [`snake-`](https://github.com/alia720/Rpi4-Game/tree/snake-) branch**, the final version submitted for the course. `main` still holds the earlier start-screen and controller code.
-
 ---
 
 ## Screenshots
@@ -61,25 +59,25 @@
 
 ## Repository layout
 
-This is the layout of `main`. The [`snake-`](https://github.com/alia720/Rpi4-Game/tree/snake-) branch adds the full game loop to `main.c`, a reusable `snes_driver.c/.h`, and the art for every world, menu and end screen.
-
 ```
 Rpi4-Game/
-├── boilerplate+video/        # The game: framebuffer graphics
+├── boilerplate+video/        # The game
 │   ├── source/
-│   │   ├── main.c            # Entry point (on main: title screen and grid only)
+│   │   ├── main.c            # Menus, the four worlds, enemies, pickups, hearts, timer and pause menu
+│   │   ├── snes_driver.c/.h  # SNES controller driver used by the game
 │   │   ├── framebuffer.c/.h  # Mailbox framebuffer setup, drawPixel, drawRect, drawImage
-│   │   ├── startScreen.h     # 1024×768 RGBA title screen (GIMP C export)
-│   │   ├── snake.h           # 160×160 snake and apple sprite sheet (GIMP C export)
+│   │   ├── *.h               # Art exported from GIMP as C source: title, buttons, pause menu,
+│   │   │                     #   win/lose screens, enemies, hazards, pickups and exits
 │   │   ├── mbox.c/.h         # VideoCore mailbox interface
 │   │   ├── uart.c/.h         # Serial console
 │   │   ├── gpio.h            # GPIO register addresses
 │   │   └── start.S           # Boot code: parks the extra cores, sets up the stack, calls main
+│   ├── kernel8.img           # Prebuilt image, ready to copy to an SD card
 │   ├── link.ld               # Linker script
 │   ├── makefile
 │   └── rpi4.cfg              # OpenOCD config for JTAG debugging
-├── SNES_Controller/          # The SNES controller driver
-│   ├── source/snes.c         # Reads the controller and prints button presses over UART
+├── SNES_Controller/          # Standalone controller test: prints each button press over UART
+│   ├── source/snes.c
 │   └── ...                   # Same boot, UART and mailbox support files as above
 └── docs/screenshots/         # Images used in this README
 ```
@@ -119,7 +117,7 @@ In the standalone driver, pressing **Start** ends the program.
 
 You need the bare-metal AArch64 GNU toolchain (`aarch64-elf-gcc`, `aarch64-elf-ld` and `aarch64-elf-objcopy`) on your `PATH`.
 
-Build the game (check out the finished version first with `git checkout snake-`):
+Build the game:
 
 ```bash
 cd boilerplate+video
@@ -140,7 +138,7 @@ Each build produces `kernel8.img` (the image the Pi boots), along with `kernel8.
 ## Running on the Pi
 
 1. Format a microSD card as FAT32 and copy the Raspberry Pi 4 boot firmware onto it (`start4.elf`, `fixup4.dat` and the `bcm2711-rpi-4-b.dtb` device tree).
-2. Copy the `kernel8.img` you built to the root of the card.
+2. Copy `boilerplate+video/kernel8.img` (the prebuilt one, or the one you built) to the root of the card.
 3. Connect the display, the SNES controller and, if you want console output, the serial adapter (115200 baud, 8N1).
 4. Power on the Pi.
 
