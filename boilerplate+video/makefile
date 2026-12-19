@@ -32,7 +32,7 @@ $(BUILD)%.o: $(SOURCE)%.s
 	as -g -I $(SOURCE) $< -o $@
 
 $(BUILD)%.o: $(SOURCE)%.c
-	aarch64-elf-gcc -g -nostartfiles -c -O0 -Wall -I $(SOURCE) $< -o $@
+	aarch64-elf-gcc -g -nostartfiles -c -O0 -Wall -I $(SOURCE) -fno-stack-protector $< -o $@
 
 # Rule to clean files.
 clean : 
