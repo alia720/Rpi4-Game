@@ -1,57 +1,75 @@
 # Snake Run 🐍 for the Raspberry Pi 4
 
-**Snake Run** is a snake game written in C and AArch64 assembly. It runs **bare metal** on a Raspberry Pi 4, with no operating system, and takes input from a real **SNES controller** wired to the Pi's GPIO pins.
+**Snake Run** is a maze game written in C and AArch64 assembly. It runs **bare metal** on a Raspberry Pi 4, with no operating system, and takes input from a real **SNES controller** wired to the Pi's GPIO pins. Guide the snake through four worlds, dodge the animals and hazards, and reach each world's exit before the five-minute clock runs out.
 
 > 🎓 **This is a CPSC 359 (Computing Machinery II) project**, built for the Winter 2024 term by **Sunny Hoang** and **Ali Al-Yasseen**.
 
-![Snake Run start screen](docs/screenshots/start-screen.png)
+![Snake Run gameplay: the title menu, the pause menu, then all four worlds through to the win screen](docs/screenshots/gameplay.gif)
+
+<sub>A full playthrough at 2× speed: title menu, the pause menu, then the jungle, mountain, ocean and desert worlds, ending on the win screen.</sub>
+
+> 💡 **The finished game is on the [`snake-`](https://github.com/alia720/Rpi4-Game/tree/snake-) branch**, the final version submitted for the course. `main` still holds the earlier start-screen and controller code.
 
 ---
 
 ## Screenshots
 
-| Start screen | Start screen with the game grid |
+| Jungle | Mountain |
 | :---: | :---: |
-| ![Start screen](docs/screenshots/start-screen.png) | ![Start screen with the 32 x 24 game grid](docs/screenshots/start-screen-with-grid.png) |
-| The title screen, drawn straight into the framebuffer at 1024 × 768. | What `main.c` currently draws: the title screen with a 32 × 24 grid of 32 px cells on top. |
+| ![Jungle world](docs/screenshots/map-jungle.png) | ![Mountain world](docs/screenshots/map-mountain.png) |
+| Monkeys roam the maze. Trees cost a heart. Climb the rope to escape. | Eagles patrol the cliffs. Avoid the rocks and dive into the water exit. |
+| **Ocean** | **Desert** |
+| ![Ocean world](docs/screenshots/map-ocean.png) | ![Desert world](docs/screenshots/map-desert.png) |
+| Sharks and coral. Swim to the beach to move on. | Tumbleweeds and cacti stand between you and home. |
 
-**Sprite sheet:** the snake's head, body, turn and tail pieces, plus the apple it eats.
+| Title screen | Pause menu | Win | Lose |
+| :---: | :---: | :---: | :---: |
+| ![Title screen](docs/screenshots/start-screen.png) | ![Pause menu](docs/screenshots/pause-menu.png) | ![Win screen](docs/screenshots/win-screen.png) | ![Lose screen](docs/screenshots/lose-screen.png) |
 
-<img src="docs/screenshots/snake-sprite-2x.png" alt="Snake and apple sprite sheet" width="320">
-
-> These images are rendered from the image data compiled into the game (`startScreen.h` and `snake.h`), using the same 1024 × 768 resolution and grid settings as `main.c`. They show what the Pi draws on the screen.
+> **How these were captured:** the game draws straight to the Pi's framebuffer, so to record it we compiled the game's own `main.c` and `framebuffer.c` for a PC. Small stand-ins replace the Pi's framebuffer, system timer and SNES controller, and a scripted player presses the buttons. Everything on screen is drawn by the game's own code. The speed is only approximate, because the real Pi's frame rate depends on the hardware.
 
 ---
+
+## How to play
+
+| Button | In menus | In game |
+| --- | --- | --- |
+| **D-pad Up / Down** | Move the highlight | Move the snake one cell |
+| **D-pad Left / Right** | | Move the snake one cell |
+| **A** | Choose the highlighted button | |
+| **Start** | | Pause, and resume from the pause menu |
+
+- The snake moves **one cell per tap** of the D-pad.
+- You start with **4 hearts**. Hitting a wall, an animal or a hazard costs a heart and sends you back to the start of the world.
+- Each world has an **exit** in the bottom-right corner. Reach it to move on: Jungle → Mountain → Ocean → Desert → home.
+- After 30 seconds, pickups appear:
+  - 🍎 **Apple:** +1 heart
+  - 🪱 **Worm:** +50 bonus score
+  - ⏰ **Clock:** +2 minutes
+- You lose if you run out of hearts or the **5-minute** timer runs out.
+- Press **Start** at any time to open the pause menu.
 
 ## Features
 
 - **Bare metal:** boots directly into our own `kernel8.img`, with no Linux and no standard library.
-- **Framebuffer graphics:** asks the GPU for a 1024 × 768, 32-bit framebuffer through the VideoCore mailbox, then draws pixels, rectangles, full-screen images and the play grid.
+- **Framebuffer graphics:** asks the GPU for a 1024 × 768, 32-bit framebuffer through the VideoCore mailbox, then draws pixels, rectangles, sprites and full-screen images.
 - **SNES controller driver:** reads all 16 button bits from the controller by bit-banging the latch, clock and data lines over GPIO, timed with the Pi's system timer.
-- **UART debug output:** sends text to a serial console at 115200 baud (8N1) on GPIO 14 and 15.
-- **Custom art:** a jungle title screen and a snake and apple sprite sheet, exported from GIMP as C source.
-
-## Project status
-
-This is a course project and the game is still being built. Right now:
-
-- [x] Framebuffer setup and drawing routines
-- [x] Title screen
-- [x] Game grid
-- [x] Snake and apple sprites
-- [x] SNES controller driver (as a standalone program that prints each button press over UART)
-- [ ] Hook the controller up to the game loop
-- [ ] Snake movement, growth, collisions and score
+- **Four hand-built worlds:** each has its own colours, wall layout, moving enemies, hazards and exit.
+- **Game systems:** hearts, pickups, a countdown timer and a pause menu.
+- **UART debug output:** sends game events to a serial console at 115200 baud (8N1) on GPIO 14 and 15.
+- **Custom art:** title, menu, button, sprite and end screens, exported from GIMP as C source.
 
 ---
 
 ## Repository layout
 
+This is the layout of `main`. The [`snake-`](https://github.com/alia720/Rpi4-Game/tree/snake-) branch adds the full game loop to `main.c`, a reusable `snes_driver.c/.h`, and the art for every world, menu and end screen.
+
 ```
 Rpi4-Game/
 ├── boilerplate+video/        # The game: framebuffer graphics
 │   ├── source/
-│   │   ├── main.c            # Entry point: draws the title screen and the grid
+│   │   ├── main.c            # Entry point (on main: title screen and grid only)
 │   │   ├── framebuffer.c/.h  # Mailbox framebuffer setup, drawPixel, drawRect, drawImage
 │   │   ├── startScreen.h     # 1024×768 RGBA title screen (GIMP C export)
 │   │   ├── snake.h           # 160×160 snake and apple sprite sheet (GIMP C export)
@@ -103,7 +121,7 @@ In the standalone driver, pressing **Start** ends the program.
 
 You need the bare-metal AArch64 GNU toolchain (`aarch64-elf-gcc`, `aarch64-elf-ld` and `aarch64-elf-objcopy`) on your `PATH`.
 
-Build the game:
+Build the game (check out the finished version first with `git checkout snake-`):
 
 ```bash
 cd boilerplate+video
